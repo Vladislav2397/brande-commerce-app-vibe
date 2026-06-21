@@ -32,6 +32,7 @@ defineProps<{
       <li v-for="item in order.items" :key="item.id" class="order-card__item">
         <NuxtLink :to="`/products/${item.product_id}`" class="order-card__product">
           {{ item.product_name }}
+          <span v-if="item.variant_label" class="order-card__variant"> — {{ item.variant_label }}</span>
         </NuxtLink>
         <span class="order-card__item-meta text-muted text-sm">
           {{ item.quantity }} × {{ formatPrice(item.price_at_purchase) }}
@@ -91,6 +92,11 @@ defineProps<{
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  &__variant {
+    font-weight: 400;
+    color: var(--muted-foreground);
   }
 
   &__address {

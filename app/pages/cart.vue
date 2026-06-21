@@ -8,7 +8,7 @@ import { usePageTitle } from '@shared/lib/usePageTitle'
 
 usePageTitle('Корзина')
 
-const { cart, total, itemCount, updateQuantity, removeItem, syncStock } = useCart()
+const { cart, total, itemCount, updateQuantity, removeItem, syncStock, cartItemKey } = useCart()
 const { isAuthenticated } = useAuth()
 const cartMessage = ref('')
 
@@ -16,7 +16,7 @@ onMounted(async () => {
   await syncStock()
 })
 
-function handleIncrease(productId: number, quantity: number, stock: number) {
+function handleIncrease(productId: number, variantId: number | undefined, quantity: number, stock: number) {
   cartMessage.value = ''
 
   if (quantity >= stock) {
@@ -24,15 +24,15 @@ function handleIncrease(productId: number, quantity: number, stock: number) {
     return
   }
 
-  const result = updateQuantity(productId, quantity + 1)
+  const result = updateQuantity(productId, quantity + 1, variantId)
   if (!result.success && result.message) {
     cartMessage.value = result.message
   }
 }
 
-function handleDecrease(productId: number, quantity: number) {
+function handleDecrease(productId: number, variantId: number | undefined, quantity: number) {
   cartMessage.value = ''
-  updateQuantity(productId, quantity - 1)
+  updateQuantity(productId, quantity - 1, variantId)
 }
 </script>
 
@@ -58,7 +58,11 @@ function handleDecrease(productId: number, quantity: number) {
 
     <div v-else class="cart">
       <div class="cart__items">
-        <UiCard v-for="item in cart" :key="item.productId" class="cart-item">
+        <UiCard
+          v-for="item in cart"
+          :key="cartItemKey(item.productId, item.variantId)"
+          class="cart-item"
+        >
           <div class="cart-item__inner">
             <img
               v-if="item.imageUrl"
@@ -70,6 +74,9 @@ function handleDecrease(productId: number, quantity: number) {
               <NuxtLink :to="`/products/${item.productId}`" class="cart-item__name">
                 {{ item.name }}
               </NuxtLink>
+              <p v-if="item.variantLabel" class="cart-item__variant text-muted text-sm">
+                {{ item.variantLabel }}
+              </p>
               <p class="cart-item__price">
                 {{ formatPrice(item.price) }}
               </p>
@@ -81,7 +88,7 @@ function handleDecrease(productId: number, quantity: number) {
               <UiButton
                 variant="outline"
                 size="sm"
-                @click="handleDecrease(item.productId, item.quantity)"
+                @click="handleDecrease(item.productId, item.variantId, item.quantity)"
               >
                 −
               </UiButton>
@@ -90,14 +97,14 @@ function handleDecrease(productId: number, quantity: number) {
                 variant="outline"
                 size="sm"
                 :disabled="item.quantity >= item.stock"
-                @click="handleIncrease(item.productId, item.quantity, item.stock)"
+                @click="handleIncrease(item.productId, item.variantId, item.quantity, item.stock)"
               >
                 +
               </UiButton>
               <UiButton
                 variant="ghost"
                 size="sm"
-                @click="removeItem(item.productId)"
+                @click="removeItem(item.productId, item.variantId)"
               >
                 Удалить
               </UiButton>
@@ -190,6 +197,10 @@ function handleDecrease(productId: number, quantity: number) {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  &__variant {
+    margin-top: 0.125rem;
   }
 
   &__price {

@@ -1,15 +1,5 @@
 import { handleApiError } from '../../utils/errors'
-
-interface DbProduct {
-  id: number
-  name: string
-  description: string
-  price: string
-  image_url: string
-  stock: number
-  created_at: Date
-  updated_at: Date
-}
+import { loadProductById } from '../../utils/productCatalog'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -21,29 +11,13 @@ export default defineEventHandler(async (event) => {
     }
 
     const db = useDb()
-    const { rows } = await db.query<DbProduct>(
-      'SELECT * FROM products WHERE id = $1',
-      [productId],
-    )
+    const product = await loadProductById(db, productId, true)
 
-    if (rows.length === 0) {
+    if (!product) {
       throw createError({ statusCode: 404, message: 'Product not found' })
     }
 
-    const product = rows[0]
-
-    return {
-      product: {
-        id: product.id,
-        name: product.name,
-        description: product.description,
-        price: Number(product.price),
-        image_url: product.image_url,
-        stock: product.stock,
-        created_at: product.created_at.toISOString(),
-        updated_at: product.updated_at.toISOString(),
-      },
-    }
+    return { product }
   } catch (error) {
     handleApiError(error, 'Failed to fetch product')
   }

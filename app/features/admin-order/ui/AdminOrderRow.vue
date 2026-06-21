@@ -164,7 +164,7 @@ async function saveAddress() {
     <td class="admin-order-row__items">
       <ul v-if="order.items?.length">
         <li v-for="item in order.items" :key="item.id">
-          {{ item.product_name }} × {{ item.quantity }}
+          {{ item.product_name }}<span v-if="item.variant_label"> ({{ item.variant_label }})</span> × {{ item.quantity }}
         </li>
       </ul>
     </td>

@@ -1,4 +1,4 @@
-import type { User, Product, Order, CartItem, PaginationMeta } from '@shared/types'
+import type { User, Product, Order, CartItem, PaginationMeta, Category, ProductFormData } from '@shared/types'
 
 export async function fetchMe(): Promise<{ user: User | null }> {
   return $fetch('/api/auth/me')
@@ -20,7 +20,16 @@ export async function updateProfile(name: string): Promise<{ user: User }> {
   return $fetch('/api/auth/profile', { method: 'PUT', body: { name } })
 }
 
-export async function fetchProducts(params?: { offset?: number; limit?: number }): Promise<{
+export async function fetchCategories(): Promise<{ categories: Category[] }> {
+  return $fetch('/api/categories')
+}
+
+export async function fetchProducts(params?: {
+  offset?: number
+  limit?: number
+  categoryId?: number
+  category?: string
+}): Promise<{
   products: Product[]
   pagination: PaginationMeta
 }> {
@@ -31,11 +40,11 @@ export async function fetchProduct(id: number): Promise<{ product: Product }> {
   return $fetch(`/api/products/${id}`)
 }
 
-export async function createProduct(data: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<{ product: Product }> {
+export async function createProduct(data: ProductFormData): Promise<{ product: Product }> {
   return $fetch('/api/products', { method: 'POST', body: data })
 }
 
-export async function updateProduct(id: number, data: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<{ product: Product }> {
+export async function updateProduct(id: number, data: ProductFormData): Promise<{ product: Product }> {
   return $fetch(`/api/products/${id}`, { method: 'PUT', body: data })
 }
 
@@ -59,7 +68,10 @@ export async function removeFavorite(productId: number): Promise<{ success: bool
   return $fetch(`/api/favorites/${productId}`, { method: 'DELETE' })
 }
 
-export async function createOrder(shippingAddress: string, items: Array<{ productId: number; quantity: number }>): Promise<{ order: Order }> {
+export async function createOrder(
+  shippingAddress: string,
+  items: Array<{ productId: number; variantId?: number; quantity: number }>,
+): Promise<{ order: Order }> {
   return $fetch('/api/orders', { method: 'POST', body: { shippingAddress, items } })
 }
 

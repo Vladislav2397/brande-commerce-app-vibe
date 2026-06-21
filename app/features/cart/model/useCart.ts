@@ -1,8 +1,21 @@
-import type { CartItem, Product } from '@shared/types'
+import type { CartItem, Product, ProductVariant } from '@shared/types'
 
 export type CartActionResult = {
   success: boolean
   message?: string
+}
+
+export type CartItemKey = {
+  productId: number
+  variantId?: number
+}
+
+function cartItemKey(productId: number, variantId?: number) {
+  return `${productId}:${variantId ?? 0}`
+}
+
+function matchesKey(item: CartItem, key: CartItemKey) {
+  return item.productId === key.productId && (item.variantId ?? undefined) === (key.variantId ?? undefined)
 }
 
 export function useCart() {
@@ -11,12 +24,12 @@ export function useCart() {
     maxAge: 60 * 60 * 24 * 30,
   })
 
-  function getItemQuantity(productId: number): number {
-    return cart.value.find((i) => i.productId === productId)?.quantity ?? 0
+  function getItemQuantity(productId: number, variantId?: number): number {
+    return cart.value.find((i) => matchesKey(i, { productId, variantId }))?.quantity ?? 0
   }
 
   function addItem(item: Omit<CartItem, 'quantity'>, quantity = 1): CartActionResult {
-    const existing = cart.value.find((i) => i.productId === item.productId)
+    const existing = cart.value.find((i) => matchesKey(i, { productId: item.productId, variantId: item.variantId }))
     const currentQty = existing?.quantity ?? 0
     const maxStock = item.stock
 
@@ -44,18 +57,18 @@ export function useCart() {
     return { success: true }
   }
 
-  function removeItem(productId: number) {
-    cart.value = cart.value.filter((i) => i.productId !== productId)
+  function removeItem(productId: number, variantId?: number) {
+    cart.value = cart.value.filter((i) => !matchesKey(i, { productId, variantId }))
   }
 
-  function updateQuantity(productId: number, quantity: number): CartActionResult {
-    const item = cart.value.find((i) => i.productId === productId)
+  function updateQuantity(productId: number, quantity: number, variantId?: number): CartActionResult {
+    const item = cart.value.find((i) => matchesKey(i, { productId, variantId }))
     if (!item) {
       return { success: false, message: 'Товар не найден в корзине' }
     }
 
     if (quantity <= 0) {
-      removeItem(productId)
+      removeItem(productId, variantId)
       return { success: true }
     }
 
@@ -93,7 +106,28 @@ export function useCart() {
       cart.value = cart.value
         .map((item) => {
           const product = productMap.get(item.productId)
-          if (!product || product.stock <= 0) return null
+          if (!product) return null
+
+          if (product.has_variants && item.variantId) {
+            const variant = product.variants?.find((v) => v.id === item.variantId)
+            if (!variant || variant.stock <= 0) return null
+
+            return {
+              ...item,
+              name: product.name,
+              price: variant.price,
+              imageUrl: variant.image_url || product.image_url,
+              stock: variant.stock,
+              variantLabel: variant.label,
+              quantity: Math.min(item.quantity, variant.stock),
+            }
+          }
+
+          if (product.has_variants && !item.variantId) {
+            return null
+          }
+
+          if (product.stock <= 0) return null
 
           return {
             ...item,
@@ -128,5 +162,15 @@ export function useCart() {
     updateQuantity,
     clearCart,
     syncStock,
+    cartItemKey,
   }
+}
+
+export function findMatchingVariant(
+  variants: ProductVariant[],
+  selectedValues: string[],
+): ProductVariant | undefined {
+  return variants.find((variant) =>
+    variant.option_values.every((value, index) => value === selectedValues[index]),
+  )
 }

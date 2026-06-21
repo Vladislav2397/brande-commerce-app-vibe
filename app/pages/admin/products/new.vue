@@ -31,6 +31,6 @@ function onCancel() {
 
 <style scoped lang="scss">
 .admin-form-page {
-  max-width: 600px;
+  max-width: 800px;
 }
 </style>

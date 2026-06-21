@@ -50,6 +50,7 @@ async function handleDelete(id: number, name: string) {
       <template #head>
         <tr>
           <th>Название</th>
+          <th>Категория</th>
           <th>Цена</th>
           <th>Остаток</th>
           <th>Действия</th>
@@ -57,7 +58,8 @@ async function handleDelete(id: number, name: string) {
       </template>
       <tr v-for="product in data.products" :key="product.id">
         <td>{{ product.name }}</td>
-        <td>{{ formatPrice(product.price) }}</td>
+        <td>{{ product.category?.name ?? '—' }}</td>
+        <td>{{ product.has_variants ? `от ${formatPrice(product.price)}` : formatPrice(product.price) }}</td>
         <td>{{ product.stock }}</td>
         <td class="admin-actions">
           <NuxtLink :to="`/admin/products/${product.id}/edit`">

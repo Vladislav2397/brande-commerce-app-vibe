@@ -8,6 +8,36 @@ export interface User {
   created_at: string
 }
 
+export interface Category {
+  id: number
+  name: string
+  slug: string
+  parent_id: number | null
+}
+
+export interface ProductOptionValue {
+  id: number
+  value: string
+}
+
+export interface ProductOption {
+  id: number
+  name: string
+  values: ProductOptionValue[]
+}
+
+export interface ProductVariant {
+  id: number
+  product_id: number
+  sku?: string
+  price: number
+  stock: number
+  image_url: string
+  is_default: boolean
+  option_values: string[]
+  label: string
+}
+
 export interface Product {
   id: number
   name: string
@@ -15,14 +45,21 @@ export interface Product {
   price: number
   image_url: string
   stock: number
+  category_id: number | null
+  has_variants: boolean
   created_at: string
   updated_at: string
+  category?: Category | null
+  options?: ProductOption[]
+  variants?: ProductVariant[]
 }
 
 export interface OrderItem {
   id: number
   order_id: number
   product_id: number
+  variant_id?: number | null
+  variant_label?: string
   quantity: number
   price_at_purchase: number
   product_name?: string
@@ -42,6 +79,8 @@ export interface Order {
 
 export interface CartItem {
   productId: number
+  variantId?: number
+  variantLabel?: string
   name: string
   price: number
   imageUrl: string
@@ -94,4 +133,29 @@ export interface AdminAnalytics {
 export interface PaginatedResponse<T> {
   pagination: PaginationMeta
   data: T
+}
+
+export interface ProductOptionInput {
+  name: string
+  values: string[]
+}
+
+export interface ProductVariantInput {
+  optionValues: string[]
+  price: number
+  stock: number
+  sku?: string
+  image_url?: string
+  is_default?: boolean
+}
+
+export interface ProductFormData {
+  name: string
+  description: string
+  price: number
+  image_url: string
+  stock: number
+  category_id?: number | null
+  options?: ProductOptionInput[]
+  variants?: ProductVariantInput[]
 }

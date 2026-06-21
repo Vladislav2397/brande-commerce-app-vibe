@@ -41,6 +41,7 @@ async function onSubmit() {
       shippingAddress.value,
       cart.value.map((item) => ({
         productId: item.productId,
+        variantId: item.variantId,
         quantity: item.quantity,
       })),
     )

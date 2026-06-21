@@ -13,10 +13,18 @@ const props = defineProps<{
 const { addItem, getItemQuantity } = useCart()
 const cartMessage = ref('')
 
+const priceLabel = computed(() =>
+  props.product.has_variants ? `от ${formatPrice(props.product.price)}` : formatPrice(props.product.price),
+)
+
 const inCart = computed(() => getItemQuantity(props.product.id))
-const canAdd = computed(() => props.product.stock > 0 && inCart.value < props.product.stock)
+const canAdd = computed(() =>
+  !props.product.has_variants && props.product.stock > 0 && inCart.value < props.product.stock,
+)
 
 function handleAddToCart() {
+  if (props.product.has_variants) return
+
   cartMessage.value = ''
 
   const result = addItem({
@@ -48,10 +56,13 @@ function handleAddToCart() {
         </div>
       </div>
       <div class="product-card__body">
+        <p v-if="product.category" class="product-card__category text-muted text-sm">
+          {{ product.category.name }}
+        </p>
         <h3 class="product-card__title">{{ product.name }}</h3>
-        <p class="product-card__price">{{ formatPrice(product.price) }}</p>
+        <p class="product-card__price">{{ priceLabel }}</p>
         <p v-if="product.stock > 0" class="product-card__stock text-muted text-sm">
-          В наличии: {{ product.stock }} шт.
+          {{ product.has_variants ? 'Есть варианты' : `В наличии: ${product.stock} шт.` }}
         </p>
       </div>
     </NuxtLink>
@@ -60,7 +71,13 @@ function handleAddToCart() {
         {{ cartMessage }}
       </p>
       <div class="product-card__actions">
+        <NuxtLink v-if="product.has_variants" :to="`/products/${product.id}`" class="product-card__btn-link">
+          <UiButton size="sm" class="product-card__btn">
+            Выбрать вариант
+          </UiButton>
+        </NuxtLink>
         <UiButton
+          v-else
           size="sm"
           class="product-card__btn"
           :disabled="!canAdd"
@@ -119,6 +136,10 @@ function handleAddToCart() {
     font-size: 0.875rem;
   }
 
+  &__category {
+    margin-bottom: 0.25rem;
+  }
+
   &__title {
     font-size: 1rem;
     font-weight: 600;
@@ -148,9 +169,15 @@ function handleAddToCart() {
     width: 100%;
   }
 
+  &__btn-link {
+    flex: 1;
+    min-width: 0;
+  }
+
   &__btn {
     flex: 1;
     min-width: 0;
+    width: 100%;
   }
 }
 </style>

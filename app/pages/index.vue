@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ProductCard from '@entities/product/ui/ProductCard.vue'
+import CategoryFilter from '@features/catalog/ui/CategoryFilter.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
 import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import { usePageTitle } from '@shared/lib/usePageTitle'
@@ -7,8 +8,22 @@ import { usePageTitle } from '@shared/lib/usePageTitle'
 const PAGE_SIZE = 20
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
 
-const { data, pending, error } = await useFetch('/api/products', {
-  query,
+const categoryFilter = ref('')
+
+const apiQuery = computed(() => ({
+  ...query.value,
+  ...(categoryFilter.value ? { category: categoryFilter.value } : {}),
+}))
+
+const { data: categoriesData } = await useFetch('/api/categories')
+
+const { data, pending, error, refresh } = await useFetch('/api/products', {
+  query: apiQuery,
+})
+
+watch(categoryFilter, () => {
+  query.value = { ...query.value, offset: 0 }
+  refresh()
 })
 
 usePageTitle('Каталог')
@@ -16,9 +31,15 @@ usePageTitle('Каталог')
 
 <template>
   <div class="container">
-    <h1 class="page-title">
-      Каталог товаров
-    </h1>
+    <div class="catalog-header">
+      <h1 class="page-title">
+        Каталог товаров
+      </h1>
+      <CategoryFilter
+        v-if="categoriesData?.categories?.length"
+        v-model="categoryFilter"
+      />
+    </div>
 
     <div v-if="pending" class="empty-state">
       Загрузка...
@@ -47,12 +68,25 @@ usePageTitle('Каталог')
     </template>
 
     <div v-else class="empty-state">
-      Товары пока не добавлены
+      {{ categoryFilter ? 'В этой категории пока нет товаров' : 'Товары пока не добавлены' }}
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  .page-title {
+    margin-bottom: 0;
+  }
+}
+
 .catalog-pagination {
   margin-top: 2rem;
   padding-top: 1.5rem;

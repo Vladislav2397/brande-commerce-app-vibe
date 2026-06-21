@@ -18,8 +18,8 @@ export default defineEventHandler(async (event) => {
 
     for (const order of orders) {
       const { rows: items } = await db.query(
-        `SELECT oi.id, oi.order_id, oi.product_id, oi.quantity, oi.price_at_purchase,
-                p.name AS product_name
+        `SELECT oi.id, oi.order_id, oi.product_id, oi.variant_id, oi.variant_label,
+                oi.quantity, oi.price_at_purchase, p.name AS product_name
          FROM order_items oi
          JOIN products p ON p.id = oi.product_id
          WHERE oi.order_id = $1`,
@@ -37,6 +37,8 @@ export default defineEventHandler(async (event) => {
           id: item.id,
           order_id: item.order_id,
           product_id: item.product_id,
+          variant_id: item.variant_id,
+          variant_label: item.variant_label || undefined,
           quantity: item.quantity,
           price_at_purchase: Number(item.price_at_purchase),
           product_name: item.product_name,
