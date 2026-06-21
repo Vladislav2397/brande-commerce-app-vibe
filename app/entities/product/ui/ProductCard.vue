@@ -2,6 +2,7 @@
 import type { Product } from '@shared/types'
 import { formatPrice } from '@shared/lib/formatPrice'
 import { useCart } from '@features/cart/model/useCart'
+import FavoriteButton from '@features/favorites/ui/FavoriteButton.vue'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiCard from '@shared/ui/UiCard.vue'
 
@@ -58,20 +59,23 @@ function handleAddToCart() {
       <p v-if="cartMessage" class="product-card__message text-destructive text-sm">
         {{ cartMessage }}
       </p>
-      <UiButton
-        size="sm"
-        class="product-card__btn"
-        :disabled="!canAdd"
-        @click="handleAddToCart"
-      >
-        {{
-          product.stock === 0
-            ? 'Нет в наличии'
-            : !canAdd
-              ? 'Максимум в корзине'
-              : 'В корзину'
-        }}
-      </UiButton>
+      <div class="product-card__actions">
+        <UiButton
+          size="sm"
+          class="product-card__btn"
+          :disabled="!canAdd"
+          @click="handleAddToCart"
+        >
+          {{
+            product.stock === 0
+              ? 'Нет в наличии'
+              : !canAdd
+                ? 'Максимум в корзине'
+                : 'В корзину'
+          }}
+        </UiButton>
+        <FavoriteButton :product-id="product.id" size="sm" />
+      </div>
     </template>
   </UiCard>
 </template>
@@ -134,6 +138,13 @@ function handleAddToCart() {
 
   &__message {
     margin-bottom: 0.5rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
   }
 
   &__btn {

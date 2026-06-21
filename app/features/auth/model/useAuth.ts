@@ -1,5 +1,6 @@
 import type { User } from '@shared/types'
 import { fetchMe, login as apiLogin, register as apiRegister, logout as apiLogout } from '@shared/api'
+import { useFavorites } from '@features/favorites/model/useFavorites'
 
 let fetchPromise: Promise<void> | null = null
 
@@ -39,6 +40,8 @@ export function useAuth() {
     const { user: loggedInUser } = await apiLogin(email, password)
     user.value = loggedInUser
     initialized.value = true
+    const { fetchFavorites } = useFavorites()
+    await fetchFavorites()
     return loggedInUser
   }
 
@@ -46,6 +49,8 @@ export function useAuth() {
     const { user: registeredUser } = await apiRegister(email, password)
     user.value = registeredUser
     initialized.value = true
+    const { fetchFavorites } = useFavorites()
+    await fetchFavorites()
     return registeredUser
   }
 
@@ -53,6 +58,8 @@ export function useAuth() {
     await apiLogout()
     user.value = null
     initialized.value = true
+    const { clearFavorites } = useFavorites()
+    clearFavorites()
   }
 
   const isAuthenticated = computed(() => !!user.value)

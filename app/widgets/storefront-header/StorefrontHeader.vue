@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useAuth } from '@features/auth/model/useAuth'
 import { useCart } from '@features/cart/model/useCart'
+import { useFavorites } from '@features/favorites/model/useFavorites'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiBadge from '@shared/ui/UiBadge.vue'
 
 const config = useRuntimeConfig()
 const { user, isAuthenticated, isAdmin, logout } = useAuth()
 const { itemCount } = useCart()
+const { count: favoritesCount } = useFavorites()
 const router = useRouter()
 
 async function handleLogout() {
@@ -34,6 +36,12 @@ async function handleLogout() {
         </NuxtLink>
 
         <template v-if="isAuthenticated">
+          <NuxtLink to="/favorites" class="header__link header__favorites">
+            Избранное
+            <UiBadge v-if="favoritesCount > 0" variant="default">
+              {{ favoritesCount }}
+            </UiBadge>
+          </NuxtLink>
           <NuxtLink to="/orders" class="header__link">
             Мои заказы
           </NuxtLink>
@@ -96,7 +104,8 @@ async function handleLogout() {
     }
   }
 
-  &__cart {
+  &__cart,
+  &__favorites {
     display: flex;
     align-items: center;
     gap: 0.375rem;

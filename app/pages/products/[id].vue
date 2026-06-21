@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatPrice } from '@shared/lib/formatPrice'
 import { useCart } from '@features/cart/model/useCart'
+import FavoriteButton from '@features/favorites/ui/FavoriteButton.vue'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiCard from '@shared/ui/UiCard.vue'
 
@@ -92,6 +93,7 @@ function handleAddToCart() {
                   : 'Добавить в корзину'
             }}
           </UiButton>
+          <FavoriteButton :product-id="data.product.id" />
           <NuxtLink to="/cart">
             <UiButton variant="outline">
               Перейти в корзину

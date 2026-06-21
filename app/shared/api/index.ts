@@ -1,4 +1,4 @@
-import type { User, Product, Order, CartItem } from '@shared/types'
+import type { User, Product, Order, CartItem, PaginationMeta } from '@shared/types'
 
 export async function fetchMe(): Promise<{ user: User | null }> {
   return $fetch('/api/auth/me')
@@ -15,8 +15,6 @@ export async function register(email: string, password: string): Promise<{ user:
 export async function logout(): Promise<void> {
   await $fetch('/api/auth/logout', { method: 'POST' })
 }
-
-import type { Product, PaginationMeta } from '@shared/types'
 
 export async function fetchProducts(params?: { offset?: number; limit?: number }): Promise<{
   products: Product[]
@@ -39,6 +37,22 @@ export async function updateProduct(id: number, data: Omit<Product, 'id' | 'crea
 
 export async function deleteProduct(id: number): Promise<void> {
   await $fetch(`/api/products/${id}`, { method: 'DELETE' })
+}
+
+export async function fetchFavoriteIds(): Promise<{ productIds: number[] }> {
+  return $fetch('/api/favorites/ids')
+}
+
+export async function fetchFavorites(): Promise<{ products: Product[] }> {
+  return $fetch('/api/favorites')
+}
+
+export async function addFavorite(productId: number): Promise<{ success: boolean; productId: number }> {
+  return $fetch('/api/favorites', { method: 'POST', body: { productId } })
+}
+
+export async function removeFavorite(productId: number): Promise<{ success: boolean; productId: number }> {
+  return $fetch(`/api/favorites/${productId}`, { method: 'DELETE' })
 }
 
 export async function createOrder(shippingAddress: string, items: Array<{ productId: number; quantity: number }>): Promise<{ order: Order }> {
