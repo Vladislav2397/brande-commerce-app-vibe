@@ -16,6 +16,10 @@ export async function logout(): Promise<void> {
   await $fetch('/api/auth/logout', { method: 'POST' })
 }
 
+export async function updateProfile(name: string): Promise<{ user: User }> {
+  return $fetch('/api/auth/profile', { method: 'PUT', body: { name } })
+}
+
 export async function fetchProducts(params?: { offset?: number; limit?: number }): Promise<{
   products: Product[]
   pagination: PaginationMeta

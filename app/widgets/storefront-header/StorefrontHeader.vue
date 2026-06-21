@@ -7,15 +7,9 @@ import UiButton from '@shared/ui/UiButton.vue'
 import UiBadge from '@shared/ui/UiBadge.vue'
 
 const config = useRuntimeConfig()
-const { user, isAuthenticated, isAdmin, logout } = useAuth()
+const { user, isAuthenticated, isAdmin } = useAuth()
 const { itemCount } = useCart()
 const { count: favoritesCount } = useFavorites()
-const router = useRouter()
-
-async function handleLogout() {
-  await logout()
-  router.push('/')
-}
 </script>
 
 <template>
@@ -46,13 +40,15 @@ async function handleLogout() {
           <NuxtLink to="/orders" class="header__link">
             Мои заказы
           </NuxtLink>
+          <NuxtLink to="/profile" class="header__link">
+            Профиль
+          </NuxtLink>
           <NuxtLink v-if="isAdmin" to="/admin" class="header__link">
             Админка
           </NuxtLink>
-          <span class="header__user text-muted text-sm">{{ user ? formatUserDisplay(user) : '' }}</span>
-          <UiButton variant="ghost" size="sm" @click="handleLogout">
-            Выйти
-          </UiButton>
+          <NuxtLink to="/profile" class="header__user text-muted text-sm">
+            {{ user ? formatUserDisplay(user) : '' }}
+          </NuxtLink>
         </template>
         <template v-else>
           <NuxtLink to="/login">
@@ -117,6 +113,10 @@ async function handleLogout() {
 
     @media (min-width: 768px) {
       display: inline;
+
+      &:hover {
+        color: var(--foreground);
+      }
     }
   }
 }
