@@ -34,6 +34,9 @@ async function handleLogout() {
         </NuxtLink>
 
         <template v-if="isAuthenticated">
+          <NuxtLink to="/orders" class="header__link">
+            Мои заказы
+          </NuxtLink>
           <NuxtLink v-if="isAdmin" to="/admin" class="header__link">
             Админка
           </NuxtLink>

@@ -33,6 +33,11 @@ function onSuccess(id: number) {
     <div v-if="orderSuccess" class="alert alert--success">
       Заказ #{{ orderId }} успешно оформлен! Спасибо за покупку.
       <div class="checkout-page__actions">
+        <NuxtLink to="/orders">
+          <UiButton>
+            Мои заказы
+          </UiButton>
+        </NuxtLink>
         <NuxtLink to="/">
           <UiButton variant="outline">
             В каталог
@@ -50,6 +55,9 @@ function onSuccess(id: number) {
   max-width: 600px;
 
   &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin-top: 1rem;
   }
 }
