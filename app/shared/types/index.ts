@@ -35,6 +35,7 @@ export interface Order {
   shipping_address: string
   created_at: string
   items?: OrderItem[]
+  user_email?: string
 }
 
 export interface CartItem {

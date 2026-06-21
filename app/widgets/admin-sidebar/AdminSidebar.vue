@@ -8,6 +8,7 @@ const { logout } = useAuth()
 
 const links = [
   { to: '/admin/products', label: 'Товары' },
+  { to: '/admin/orders', label: 'Заказы' },
   { to: '/admin/users', label: 'Пользователи' },
 ]
 

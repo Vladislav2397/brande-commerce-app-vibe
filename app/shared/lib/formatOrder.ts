@@ -1,11 +1,14 @@
-const STATUS_LABELS: Record<string, string> = {
+import { ORDER_STATUSES, type OrderStatus } from './orderStatuses'
+
+const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: 'В обработке',
+  processing: 'Собирается',
   completed: 'Выполнен',
   cancelled: 'Отменён',
 }
 
 export function formatOrderStatus(status: string): string {
-  return STATUS_LABELS[status] ?? status
+  return STATUS_LABELS[status as OrderStatus] ?? status
 }
 
 export function formatOrderDate(date: string): string {
@@ -17,3 +20,5 @@ export function formatOrderDate(date: string): string {
     minute: '2-digit',
   })
 }
+
+export { ORDER_STATUSES }
