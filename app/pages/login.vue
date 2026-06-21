@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import LoginForm from '@features/auth/ui/LoginForm.vue'
+import { getSafeRedirectPath } from '@shared/lib/getSafeRedirectPath'
 
 definePageMeta({
   layout: 'auth',
@@ -9,8 +10,7 @@ const router = useRouter()
 const route = useRoute()
 
 function onSuccess() {
-  const redirect = route.query.redirect as string
-  router.push(redirect || '/')
+  router.push(getSafeRedirectPath(route.query.redirect))
 }
 </script>
 
