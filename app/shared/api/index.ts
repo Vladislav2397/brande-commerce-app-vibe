@@ -1,4 +1,4 @@
-import type { User, Product, Order, CartItem, PaginationMeta, Category, ProductFormData, CategoryFormData } from '@shared/types'
+import type { User, Product, Order, CartItem, PaginationMeta, Category, ProductFormData, CategoryFormData, ProductImportResult } from '@shared/types'
 
 export async function fetchMe(): Promise<{ user: User | null }> {
   return $fetch('/api/auth/me')
@@ -70,6 +70,34 @@ export async function updateProduct(id: number, data: ProductFormData): Promise<
 
 export async function deleteProduct(id: number): Promise<void> {
   await $fetch(`/api/products/${id}`, { method: 'DELETE' })
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export async function exportAdminProducts(template = false): Promise<void> {
+  const blob = await $fetch<Blob>('/api/admin/products/export', {
+    query: template ? { template: '1' } : undefined,
+    responseType: 'blob',
+  })
+
+  downloadBlob(blob, template ? 'products-template.xlsx' : 'products.xlsx')
+}
+
+export async function importAdminProducts(file: File): Promise<ProductImportResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return $fetch('/api/admin/products/import', {
+    method: 'POST',
+    body: formData,
+  })
 }
 
 export async function fetchFavoriteIds(): Promise<{ productIds: number[] }> {

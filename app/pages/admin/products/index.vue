@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatPrice } from '@shared/lib/formatPrice'
 import { deleteProduct } from '@shared/api'
+import ProductExcelPanel from '@features/admin-product/ui/ProductExcelPanel.vue'
 import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiTable from '@shared/ui/UiTable.vue'
@@ -41,6 +42,8 @@ async function handleDelete(id: number, name: string) {
         <UiButton>Добавить товар</UiButton>
       </NuxtLink>
     </div>
+
+    <ProductExcelPanel @imported="refresh" />
 
     <div v-if="pending" class="empty-state">
       Загрузка...

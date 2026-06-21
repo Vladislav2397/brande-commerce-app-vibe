@@ -166,3 +166,10 @@ export interface ProductFormData {
   options?: ProductOptionInput[]
   variants?: ProductVariantInput[]
 }
+
+export interface ProductImportResult {
+  created: number
+  updated: number
+  skipped: number
+  errors: Array<{ row: number; message: string }>
+}

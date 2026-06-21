@@ -222,6 +222,17 @@ export async function loadProductsList(
   }
 }
 
+export async function loadAllProductsForExport(db: ReturnType<typeof useDb>) {
+  const { rows } = await db.query<DbProductRow>(
+    `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+     FROM products p
+     LEFT JOIN categories c ON c.id = p.category_id
+     ORDER BY p.id ASC`,
+  )
+
+  return rows.map(mapProductBase)
+}
+
 export async function loadVariantById(db: ReturnType<typeof useDb>, variantId: number) {
   const { rows } = await db.query<{
     id: number
