@@ -1,17 +1,26 @@
 import { handleApiError } from '../../../utils/errors'
 import { requireAdmin } from '../../../utils/auth'
+import { getPaginationParams, buildPaginationMeta } from '../../../utils/pagination'
 
 export default defineEventHandler(async (event) => {
   try {
     await requireAdmin(event)
+    const { offset, limit } = getPaginationParams(event, 10)
     const db = useDb()
+
+    const { rows: countRows } = await db.query<{ total: string }>(
+      'SELECT COUNT(*)::int AS total FROM orders',
+    )
+    const total = Number(countRows[0]?.total ?? 0)
 
     const { rows: orders } = await db.query(
       `SELECT o.id, o.user_id, o.status, o.total, o.shipping_address, o.created_at,
               u.email AS user_email
        FROM orders o
        JOIN users u ON u.id = o.user_id
-       ORDER BY o.created_at DESC`,
+       ORDER BY o.created_at DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset],
     )
 
     const result = []
@@ -45,7 +54,10 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    return { orders: result }
+    return {
+      orders: result,
+      pagination: buildPaginationMeta(offset, limit, total),
+    }
   } catch (error) {
     handleApiError(error, 'Failed to fetch orders')
   }

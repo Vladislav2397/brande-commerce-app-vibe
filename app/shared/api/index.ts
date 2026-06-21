@@ -16,8 +16,13 @@ export async function logout(): Promise<void> {
   await $fetch('/api/auth/logout', { method: 'POST' })
 }
 
-export async function fetchProducts(): Promise<{ products: Product[] }> {
-  return $fetch('/api/products')
+import type { Product, PaginationMeta } from '@shared/types'
+
+export async function fetchProducts(params?: { offset?: number; limit?: number }): Promise<{
+  products: Product[]
+  pagination: PaginationMeta
+}> {
+  return $fetch('/api/products', { query: params })
 }
 
 export async function fetchProduct(id: number): Promise<{ product: Product }> {

@@ -1,22 +1,44 @@
 <template>
-  <div class="ui-table-wrapper">
-    <table class="ui-table">
-      <thead v-if="$slots.head">
-        <slot name="head" />
-      </thead>
-      <tbody>
-        <slot />
-      </tbody>
-    </table>
+  <div class="ui-table-layout">
+    <div class="ui-table-wrapper">
+      <table class="ui-table">
+        <thead v-if="$slots.head">
+          <slot name="head" />
+        </thead>
+        <tbody>
+          <slot />
+        </tbody>
+      </table>
+    </div>
+    <div v-if="$slots.footer" class="ui-table-layout__footer">
+      <slot name="footer" />
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+.ui-table-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    background-color: var(--background);
+  }
+}
+
 .ui-table-wrapper {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .ui-table {

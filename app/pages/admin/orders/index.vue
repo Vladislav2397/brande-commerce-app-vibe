@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import type { Order } from '@shared/types'
 import AdminOrderRow from '@features/admin-order/ui/AdminOrderRow.vue'
+import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiTable from '@shared/ui/UiTable.vue'
+import UiPagination from '@shared/ui/UiPagination.vue'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
 
-const { data, pending, error, refresh } = await useFetch('/api/admin/orders')
+const PAGE_SIZE = 10
+const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
+
+const { data, pending, error, refresh } = await useFetch('/api/admin/orders', {
+  query,
+})
 
 function handleUpdated(updatedOrder: Order) {
   if (!data.value?.orders) return
@@ -56,6 +63,13 @@ function handleUpdated(updatedOrder: Order) {
         :order="order"
         @updated="handleUpdated"
       />
+      <template v-if="data.pagination" #footer>
+        <UiPagination
+          :pagination="data.pagination"
+          @prev="goPrev(data.pagination.total)"
+          @next="goNext(data.pagination.total)"
+        />
+      </template>
     </UiTable>
 
     <div v-else class="empty-state">

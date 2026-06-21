@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { formatPrice } from '@shared/lib/formatPrice'
 import { deleteProduct } from '@shared/api'
+import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiTable from '@shared/ui/UiTable.vue'
+import UiPagination from '@shared/ui/UiPagination.vue'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
 
-const { data, pending, refresh } = await useFetch('/api/products')
+const PAGE_SIZE = 10
+const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
+
+const { data, pending, refresh } = await useFetch('/api/products', {
+  query,
+})
 
 async function handleDelete(id: number, name: string) {
   if (!confirm(`Удалить товар "${name}"?`)) return
@@ -64,6 +71,13 @@ async function handleDelete(id: number, name: string) {
           </UiButton>
         </td>
       </tr>
+      <template v-if="data.pagination" #footer>
+        <UiPagination
+          :pagination="data.pagination"
+          @prev="goPrev(data.pagination.total)"
+          @next="goNext(data.pagination.total)"
+        />
+      </template>
     </UiTable>
 
     <div v-else class="empty-state">

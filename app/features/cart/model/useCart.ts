@@ -82,7 +82,12 @@ export function useCart() {
     if (cart.value.length === 0) return
 
     try {
-      const { products } = await $fetch<{ products: Product[] }>('/api/products')
+      const productIds = [...new Set(cart.value.map((item) => item.productId))]
+      const products = await Promise.all(
+        productIds.map((id) =>
+          $fetch<{ product: Product }>(`/api/products/${id}`).then((response) => response.product),
+        ),
+      )
       const productMap = new Map(products.map((p) => [p.id, p]))
 
       cart.value = cart.value

@@ -46,3 +46,14 @@ export interface CartItem {
   stock: number
   quantity: number
 }
+
+export interface PaginationMeta {
+  offset: number
+  limit: number
+  total: number
+}
+
+export interface PaginatedResponse<T> {
+  pagination: PaginationMeta
+  data: T
+}

@@ -1,3 +1,4 @@
+import { getPaginationParams, buildPaginationMeta } from '../../utils/pagination'
 import { handleApiError } from '../../utils/errors'
 
 interface DbProduct {
@@ -26,12 +27,25 @@ function mapProduct(row: DbProduct) {
 
 export default defineEventHandler(async (event) => {
   try {
+    const { offset, limit } = getPaginationParams(event, 20)
     const db = useDb()
+
+    const { rows: countRows } = await db.query<{ total: string }>(
+      'SELECT COUNT(*)::int AS total FROM products',
+    )
+    const total = Number(countRows[0]?.total ?? 0)
+
     const { rows } = await db.query<DbProduct>(
-      'SELECT * FROM products ORDER BY created_at DESC',
+      `SELECT * FROM products
+       ORDER BY created_at DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset],
     )
 
-    return { products: rows.map(mapProduct) }
+    return {
+      products: rows.map(mapProduct),
+      pagination: buildPaginationMeta(offset, limit, total),
+    }
   } catch (error) {
     handleApiError(error, 'Failed to fetch products')
   }

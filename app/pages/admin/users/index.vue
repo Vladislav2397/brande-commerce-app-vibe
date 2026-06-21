@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import UserRow from '@entities/user/ui/UserRow.vue'
+import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiTable from '@shared/ui/UiTable.vue'
+import UiPagination from '@shared/ui/UiPagination.vue'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
 
-const { data, pending, error } = await useFetch('/api/admin/users')
+const PAGE_SIZE = 10
+const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
+
+const { data, pending, error } = await useFetch('/api/admin/users', {
+  query,
+})
 </script>
 
 <template>
@@ -37,6 +44,13 @@ const { data, pending, error } = await useFetch('/api/admin/users')
         :key="user.id"
         :user="user"
       />
+      <template v-if="data.pagination" #footer>
+        <UiPagination
+          :pagination="data.pagination"
+          @prev="goPrev(data.pagination.total)"
+          @next="goNext(data.pagination.total)"
+        />
+      </template>
     </UiTable>
 
     <div v-else class="empty-state">
