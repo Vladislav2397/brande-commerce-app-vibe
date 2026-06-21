@@ -5,8 +5,32 @@ import { formatPrice } from '@shared/lib/formatPrice'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiCard from '@shared/ui/UiCard.vue'
 
-const { cart, total, itemCount, updateQuantity, removeItem } = useCart()
+const { cart, total, itemCount, updateQuantity, removeItem, syncStock } = useCart()
 const { isAuthenticated } = useAuth()
+const cartMessage = ref('')
+
+onMounted(async () => {
+  await syncStock()
+})
+
+function handleIncrease(productId: number, quantity: number, stock: number) {
+  cartMessage.value = ''
+
+  if (quantity >= stock) {
+    cartMessage.value = `Доступно только ${stock} шт.`
+    return
+  }
+
+  const result = updateQuantity(productId, quantity + 1)
+  if (!result.success && result.message) {
+    cartMessage.value = result.message
+  }
+}
+
+function handleDecrease(productId: number, quantity: number) {
+  cartMessage.value = ''
+  updateQuantity(productId, quantity - 1)
+}
 </script>
 
 <template>
@@ -15,6 +39,10 @@ const { isAuthenticated } = useAuth()
       Корзина
       <span v-if="itemCount > 0" class="text-muted text-sm">({{ itemCount }} товаров)</span>
     </h1>
+
+    <div v-if="cartMessage" class="alert alert--error">
+      {{ cartMessage }}
+    </div>
 
     <div v-if="cart.length === 0" class="empty-state">
       <p>Корзина пуста</p>
@@ -42,12 +70,15 @@ const { isAuthenticated } = useAuth()
               <p class="cart-item__price">
                 {{ formatPrice(item.price) }}
               </p>
+              <p class="cart-item__stock text-muted text-sm">
+                Доступно: {{ item.stock }} шт.
+              </p>
             </div>
             <div class="cart-item__controls">
               <UiButton
                 variant="outline"
                 size="sm"
-                @click="updateQuantity(item.productId, item.quantity - 1)"
+                @click="handleDecrease(item.productId, item.quantity)"
               >
                 −
               </UiButton>
@@ -55,7 +86,8 @@ const { isAuthenticated } = useAuth()
               <UiButton
                 variant="outline"
                 size="sm"
-                @click="updateQuantity(item.productId, item.quantity + 1)"
+                :disabled="item.quantity >= item.stock"
+                @click="handleIncrease(item.productId, item.quantity, item.stock)"
               >
                 +
               </UiButton>
@@ -160,6 +192,10 @@ const { isAuthenticated } = useAuth()
   &__price {
     font-size: 0.875rem;
     color: var(--muted-foreground);
+  }
+
+  &__stock {
+    margin-top: 0.125rem;
   }
 
   &__controls {

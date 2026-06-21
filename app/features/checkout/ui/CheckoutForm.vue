@@ -11,16 +11,22 @@ const emit = defineEmits<{
   success: [orderId: number]
 }>()
 
-const { cart, total, clearCart } = useCart()
+const { cart, total, clearCart, syncStock } = useCart()
 const shippingAddress = ref('')
 const error = ref('')
 const loading = ref(false)
+
+onMounted(async () => {
+  await syncStock()
+})
 
 async function onSubmit() {
   if (!shippingAddress.value.trim()) {
     error.value = 'Укажите адрес доставки'
     return
   }
+
+  await syncStock()
 
   if (cart.value.length === 0) {
     error.value = 'Корзина пуста'

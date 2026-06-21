@@ -8,18 +8,35 @@ const route = useRoute()
 const productId = computed(() => Number(route.params.id))
 
 const { data, pending, error } = await useFetch(`/api/products/${productId.value}`)
-const { addItem } = useCart()
+const { addItem, getItemQuantity } = useCart()
+const cartMessage = ref('')
+
+const inCart = computed(() =>
+  data.value?.product ? getItemQuantity(data.value.product.id) : 0,
+)
+
+const canAdd = computed(() => {
+  const product = data.value?.product
+  return !!product && product.stock > 0 && inCart.value < product.stock
+})
 
 function handleAddToCart() {
   if (!data.value?.product) return
 
+  cartMessage.value = ''
   const p = data.value.product
-  addItem({
+
+  const result = addItem({
     productId: p.id,
     name: p.name,
     price: p.price,
     imageUrl: p.image_url,
+    stock: p.stock,
   })
+
+  if (!result.success && result.message) {
+    cartMessage.value = result.message
+  }
 }
 </script>
 
@@ -55,14 +72,25 @@ function handleAddToCart() {
         </p>
         <p class="text-sm text-muted">
           В наличии: {{ data.product.stock }} шт.
+          <span v-if="inCart > 0"> · В корзине: {{ inCart }}</span>
+        </p>
+
+        <p v-if="cartMessage" class="text-destructive text-sm">
+          {{ cartMessage }}
         </p>
 
         <template #footer>
           <UiButton
-            :disabled="data.product.stock === 0"
+            :disabled="!canAdd"
             @click="handleAddToCart"
           >
-            {{ data.product.stock > 0 ? 'Добавить в корзину' : 'Нет в наличии' }}
+            {{
+              data.product.stock === 0
+                ? 'Нет в наличии'
+                : !canAdd
+                  ? 'Максимум в корзине'
+                  : 'Добавить в корзину'
+            }}
           </UiButton>
           <NuxtLink to="/cart">
             <UiButton variant="outline">

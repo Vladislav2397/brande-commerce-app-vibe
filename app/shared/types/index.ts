@@ -42,5 +42,6 @@ export interface CartItem {
   name: string
   price: number
   imageUrl: string
+  stock: number
   quantity: number
 }

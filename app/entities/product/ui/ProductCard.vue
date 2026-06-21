@@ -9,15 +9,26 @@ const props = defineProps<{
   product: Product
 }>()
 
-const { addItem } = useCart()
+const { addItem, getItemQuantity } = useCart()
+const cartMessage = ref('')
+
+const inCart = computed(() => getItemQuantity(props.product.id))
+const canAdd = computed(() => props.product.stock > 0 && inCart.value < props.product.stock)
 
 function handleAddToCart() {
-  addItem({
+  cartMessage.value = ''
+
+  const result = addItem({
     productId: props.product.id,
     name: props.product.name,
     price: props.product.price,
     imageUrl: props.product.image_url,
+    stock: props.product.stock,
   })
+
+  if (!result.success && result.message) {
+    cartMessage.value = result.message
+  }
 }
 </script>
 
@@ -38,11 +49,28 @@ function handleAddToCart() {
       <div class="product-card__body">
         <h3 class="product-card__title">{{ product.name }}</h3>
         <p class="product-card__price">{{ formatPrice(product.price) }}</p>
+        <p v-if="product.stock > 0" class="product-card__stock text-muted text-sm">
+          В наличии: {{ product.stock }} шт.
+        </p>
       </div>
     </NuxtLink>
     <template #footer>
-      <UiButton size="sm" class="product-card__btn" @click="handleAddToCart">
-        В корзину
+      <p v-if="cartMessage" class="product-card__message text-destructive text-sm">
+        {{ cartMessage }}
+      </p>
+      <UiButton
+        size="sm"
+        class="product-card__btn"
+        :disabled="!canAdd"
+        @click="handleAddToCart"
+      >
+        {{
+          product.stock === 0
+            ? 'Нет в наличии'
+            : !canAdd
+              ? 'Максимум в корзине'
+              : 'В корзину'
+        }}
       </UiButton>
     </template>
   </UiCard>
@@ -98,6 +126,14 @@ function handleAddToCart() {
     font-size: 1.125rem;
     font-weight: 700;
     color: var(--foreground);
+  }
+
+  &__stock {
+    margin-top: 0.25rem;
+  }
+
+  &__message {
+    margin-bottom: 0.5rem;
   }
 
   &__btn {
