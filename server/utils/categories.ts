@@ -102,6 +102,34 @@ export async function validateParentCategory(
   if (rows.length === 0) {
     throw createError({ statusCode: 400, message: 'Родительская категория не найдена' })
   }
+
+  if (categoryId) {
+    await assertNotDescendant(db, categoryId, parentId)
+  }
+}
+
+async function assertNotDescendant(
+  db: ReturnType<typeof useDb>,
+  categoryId: number,
+  newParentId: number,
+) {
+  let currentId: number | null = newParentId
+
+  while (currentId !== null) {
+    if (currentId === categoryId) {
+      throw createError({
+        statusCode: 400,
+        message: 'Нельзя переместить категорию внутрь самой себя или её потомков',
+      })
+    }
+
+    const { rows } = await db.query<{ parent_id: number | null }>(
+      'SELECT parent_id FROM categories WHERE id = $1',
+      [currentId],
+    )
+
+    currentId = rows[0]?.parent_id ?? null
+  }
 }
 
 export async function assertCategoryCanBeDeleted(db: ReturnType<typeof useDb>, categoryId: number) {
