@@ -13,8 +13,18 @@ export function handleApiError(error: unknown, fallbackMessage = 'Internal serve
 
   console.error(error)
 
+  const pgMessage =
+    error && typeof error === 'object' && 'code' in error && 'message' in error
+      ? String((error as { message: unknown }).message)
+      : null
+
+  const message =
+    process.env.NODE_ENV !== 'production' && pgMessage
+      ? pgMessage
+      : fallbackMessage
+
   throw createError({
     statusCode: 500,
-    message: fallbackMessage,
+    message,
   })
 }

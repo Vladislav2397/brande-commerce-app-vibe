@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { formatZodError, handleApiError } from '../../utils/errors'
 import { verifyPassword } from '../../utils/hash'
-import { createSession } from '../../utils/auth'
+import { createSession, getUserById } from '../../utils/auth'
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -25,19 +25,21 @@ export default defineEventHandler(async (event) => {
       [email.toLowerCase()],
     )
 
-    if (rows.length === 0) {
+    const dbUser = rows[0]
+
+    if (!dbUser) {
       throw createError({ statusCode: 401, message: 'Invalid email or password' })
     }
 
-    const valid = await verifyPassword(password, rows[0].password_hash)
+    const valid = await verifyPassword(password, dbUser.password_hash)
 
     if (!valid) {
       throw createError({ statusCode: 401, message: 'Invalid email or password' })
     }
 
-    await createSession(event, rows[0].id)
+    await createSession(event, dbUser.id)
 
-    const user = await getCurrentUser(event)
+    const user = await getUserById(dbUser.id)
 
     return { user }
   } catch (error) {

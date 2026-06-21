@@ -40,6 +40,19 @@ export async function getCurrentUser(event: H3Event): Promise<User | null> {
   return mapUser(rows[0])
 }
 
+/** Возвращает пользователя по id */
+export async function getUserById(userId: number): Promise<User | null> {
+  const db = useDb()
+  const { rows } = await db.query<DbUser>(
+    'SELECT id, email, role, created_at FROM users WHERE id = $1',
+    [userId],
+  )
+
+  if (rows.length === 0) return null
+
+  return mapUser(rows[0])
+}
+
 /** Создаёт сессию и устанавливает HTTP-only cookie */
 export async function createSession(event: H3Event, userId: number): Promise<void> {
   const sessionId = randomUUID()

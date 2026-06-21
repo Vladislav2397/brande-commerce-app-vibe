@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { formatZodError, handleApiError } from '../../utils/errors'
 import { hashPassword } from '../../utils/hash'
-import { createSession } from '../../utils/auth'
+import { createSession, getUserById } from '../../utils/auth'
 
 const registerSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -22,16 +22,22 @@ export default defineEventHandler(async (event) => {
     const db = useDb()
 
     try {
-      const { rows } = await db.query(
+      const { rows } = await db.query<{ id: number }>(
         `INSERT INTO users (email, password_hash, role)
          VALUES ($1, $2, 'user')
          RETURNING id`,
         [email.toLowerCase(), passwordHash],
       )
 
-      await createSession(event, rows[0].id)
+      const dbUser = rows[0]
 
-      const user = await getCurrentUser(event)
+      if (!dbUser) {
+        throw createError({ statusCode: 500, message: 'Failed to create user' })
+      }
+
+      await createSession(event, dbUser.id)
+
+      const user = await getUserById(dbUser.id)
 
       return { user }
     } catch (err: unknown) {
