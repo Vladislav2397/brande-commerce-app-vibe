@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import { formatPrice } from '@shared/lib/formatPrice'
+import { deleteProduct } from '@shared/api'
+import UiButton from '@shared/ui/UiButton.vue'
+import UiTable from '@shared/ui/UiTable.vue'
+
+definePageMeta({
+  layout: 'admin',
+  middleware: 'admin',
+})
+
+const { data, pending, refresh } = await useFetch('/api/products')
+
+async function handleDelete(id: number, name: string) {
+  if (!confirm(`Удалить товар "${name}"?`)) return
+
+  try {
+    await deleteProduct(id)
+    await refresh()
+  } catch {
+    alert('Ошибка удаления товара')
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="admin-header">
+      <h1>Товары</h1>
+      <NuxtLink to="/admin/products/new">
+        <UiButton>Добавить товар</UiButton>
+      </NuxtLink>
+    </div>
+
+    <div v-if="pending" class="empty-state">
+      Загрузка...
+    </div>
+
+    <UiTable v-else-if="data?.products?.length">
+      <template #head>
+        <tr>
+          <th>Название</th>
+          <th>Цена</th>
+          <th>Остаток</th>
+          <th>Действия</th>
+        </tr>
+      </template>
+      <tr v-for="product in data.products" :key="product.id">
+        <td>{{ product.name }}</td>
+        <td>{{ formatPrice(product.price) }}</td>
+        <td>{{ product.stock }}</td>
+        <td class="admin-actions">
+          <NuxtLink :to="`/admin/products/${product.id}/edit`">
+            <UiButton variant="outline" size="sm">
+              Изменить
+            </UiButton>
+          </NuxtLink>
+          <UiButton
+            variant="destructive"
+            size="sm"
+            @click="handleDelete(product.id, product.name)"
+          >
+            Удалить
+          </UiButton>
+        </td>
+      </tr>
+    </UiTable>
+
+    <div v-else class="empty-state">
+      Товары не найдены
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+</style>

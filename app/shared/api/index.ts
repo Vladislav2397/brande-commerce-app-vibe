@@ -1,0 +1,51 @@
+import type { User, Product, Order, CartItem } from '@shared/types'
+
+export async function fetchMe(): Promise<{ user: User | null }> {
+  return $fetch('/api/auth/me')
+}
+
+export async function login(email: string, password: string): Promise<{ user: User }> {
+  return $fetch('/api/auth/login', { method: 'POST', body: { email, password } })
+}
+
+export async function register(email: string, password: string): Promise<{ user: User }> {
+  return $fetch('/api/auth/register', { method: 'POST', body: { email, password } })
+}
+
+export async function logout(): Promise<void> {
+  await $fetch('/api/auth/logout', { method: 'POST' })
+}
+
+export async function fetchProducts(): Promise<{ products: Product[] }> {
+  return $fetch('/api/products')
+}
+
+export async function fetchProduct(id: number): Promise<{ product: Product }> {
+  return $fetch(`/api/products/${id}`)
+}
+
+export async function createProduct(data: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<{ product: Product }> {
+  return $fetch('/api/products', { method: 'POST', body: data })
+}
+
+export async function updateProduct(id: number, data: Omit<Product, 'id' | 'created_at' | 'updated_at'>): Promise<{ product: Product }> {
+  return $fetch(`/api/products/${id}`, { method: 'PUT', body: data })
+}
+
+export async function deleteProduct(id: number): Promise<void> {
+  await $fetch(`/api/products/${id}`, { method: 'DELETE' })
+}
+
+export async function createOrder(shippingAddress: string, items: Array<{ productId: number; quantity: number }>): Promise<{ order: Order }> {
+  return $fetch('/api/orders', { method: 'POST', body: { shippingAddress, items } })
+}
+
+export async function fetchOrders(): Promise<{ orders: Order[] }> {
+  return $fetch('/api/orders')
+}
+
+export async function fetchUsers(): Promise<{ users: User[] }> {
+  return $fetch('/api/admin/users')
+}
+
+export type { CartItem }

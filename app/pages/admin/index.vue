@@ -1,0 +1,12 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'admin',
+  middleware: 'admin',
+})
+
+await navigateTo('/admin/products')
+</script>
+
+<template>
+  <div />
+</template>
