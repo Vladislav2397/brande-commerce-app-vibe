@@ -1,3 +1,5 @@
+import { resolveCategorySubtreeIds } from './categories'
+
 interface DbCategory {
   id: number
   name: string
@@ -184,14 +186,18 @@ export async function loadProductsList(
   const values: unknown[] = []
   let paramIndex = 1
 
-  if (params.categoryId) {
-    conditions.push(`p.category_id = $${paramIndex++}`)
-    values.push(params.categoryId)
-  }
+  if (params.categoryId || params.categorySlug) {
+    const categoryIds = await resolveCategorySubtreeIds(db, {
+      categoryId: params.categoryId,
+      categorySlug: params.categorySlug,
+    })
 
-  if (params.categorySlug) {
-    conditions.push(`c.slug = $${paramIndex++}`)
-    values.push(params.categorySlug)
+    if (categoryIds.length === 0) {
+      return { products: [], total: 0 }
+    }
+
+    conditions.push(`p.category_id = ANY($${paramIndex++})`)
+    values.push(categoryIds)
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''

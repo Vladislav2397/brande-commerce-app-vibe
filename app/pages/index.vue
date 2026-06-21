@@ -7,18 +7,21 @@ import { usePageTitle } from '@shared/lib/usePageTitle'
 
 const PAGE_SIZE = 20
 const route = useRoute()
+const router = useRouter()
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
 
-const categoryFilter = ref(
-  typeof route.query.category === 'string' ? route.query.category : '',
-)
-
-watch(
-  () => route.query.category,
-  (value) => {
-    categoryFilter.value = typeof value === 'string' ? value : ''
+const categoryFilter = computed({
+  get: () => (typeof route.query.category === 'string' ? route.query.category : ''),
+  set: (slug: string) => {
+    router.replace({
+      query: {
+        ...route.query,
+        category: slug || undefined,
+        offset: undefined,
+      },
+    })
   },
-)
+})
 
 const apiQuery = computed(() => ({
   ...query.value,
@@ -27,13 +30,9 @@ const apiQuery = computed(() => ({
 
 const { data: categoriesData } = await useFetch('/api/categories')
 
-const { data, pending, error, refresh } = await useFetch('/api/products', {
+const { data, pending, error } = await useFetch('/api/products', {
   query: apiQuery,
-})
-
-watch(categoryFilter, () => {
-  query.value = { ...query.value, offset: 0 }
-  refresh()
+  watch: [apiQuery],
 })
 
 usePageTitle('Каталог')
@@ -41,15 +40,15 @@ usePageTitle('Каталог')
 
 <template>
   <div class="container">
-    <div class="catalog-header">
-      <h1 class="page-title">
-        Каталог товаров
-      </h1>
-      <CategoryFilter
-        v-if="categoriesData?.categories?.length"
-        v-model="categoryFilter"
-      />
-    </div>
+    <h1 class="page-title">
+      Каталог товаров
+    </h1>
+
+    <CategoryFilter
+      v-model="categoryFilter"
+      :categories="categoriesData?.categories ?? []"
+      class="catalog-filters"
+    />
 
     <div v-if="pending" class="empty-state">
       Загрузка...
@@ -84,17 +83,8 @@ usePageTitle('Каталог')
 </template>
 
 <style scoped lang="scss">
-.catalog-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.catalog-filters {
   margin-bottom: 2rem;
-
-  .page-title {
-    margin-bottom: 0;
-  }
 }
 
 .catalog-pagination {

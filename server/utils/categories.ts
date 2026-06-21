@@ -145,3 +145,42 @@ export async function assertCategoryCanBeDeleted(db: ReturnType<typeof useDb>, c
     })
   }
 }
+
+export async function resolveCategorySubtreeIds(
+  db: ReturnType<typeof useDb>,
+  params: { categoryId?: number; categorySlug?: string },
+): Promise<number[]> {
+  if (params.categoryId) {
+    const { rows } = await db.query<{ id: number }>(
+      `WITH RECURSIVE category_tree AS (
+         SELECT id FROM categories WHERE id = $1
+         UNION ALL
+         SELECT c.id
+         FROM categories c
+         INNER JOIN category_tree ct ON c.parent_id = ct.id
+       )
+       SELECT id FROM category_tree`,
+      [params.categoryId],
+    )
+
+    return rows.map((row) => row.id)
+  }
+
+  if (params.categorySlug) {
+    const { rows } = await db.query<{ id: number }>(
+      `WITH RECURSIVE category_tree AS (
+         SELECT id FROM categories WHERE slug = $1
+         UNION ALL
+         SELECT c.id
+         FROM categories c
+         INNER JOIN category_tree ct ON c.parent_id = ct.id
+       )
+       SELECT id FROM category_tree`,
+      [params.categorySlug],
+    )
+
+    return rows.map((row) => row.id)
+  }
+
+  return []
+}
