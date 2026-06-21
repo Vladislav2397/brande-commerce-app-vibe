@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { useAuth } from '@features/auth/model/useAuth'
+import { useAdminNewOrdersBadge } from '@features/admin-order/model/useAdminNewOrdersBadge'
 import UiButton from '@shared/ui/UiButton.vue'
+import UiBadge from '@shared/ui/UiBadge.vue'
 
 const route = useRoute()
 const router = useRouter()
 const { logout } = useAuth()
+const { count: newOrdersCount } = useAdminNewOrdersBadge()
 
 const links = [
   { to: '/admin', label: 'Дашборд', exact: true },
@@ -43,7 +46,14 @@ async function handleLogout() {
         class="admin-sidebar__link"
         :class="{ 'admin-sidebar__link--active': isLinkActive(link) }"
       >
-        {{ link.label }}
+        <span class="admin-sidebar__link-label">{{ link.label }}</span>
+        <UiBadge
+          v-if="link.to === '/admin/orders' && newOrdersCount > 0"
+          variant="destructive"
+          class="admin-sidebar__badge"
+        >
+          {{ newOrdersCount }}
+        </UiBadge>
       </NuxtLink>
     </nav>
 
@@ -92,7 +102,10 @@ async function handleLogout() {
   }
 
   &__link {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius);
     font-size: 0.875rem;
@@ -110,6 +123,17 @@ async function handleLogout() {
       color: var(--foreground);
       box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     }
+  }
+
+  &__link-label {
+    min-width: 0;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    min-width: 1.25rem;
+    justify-content: center;
+    padding-inline: 0.375rem;
   }
 
   &__footer {

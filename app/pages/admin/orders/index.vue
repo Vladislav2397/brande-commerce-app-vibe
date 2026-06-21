@@ -8,6 +8,7 @@ import UiSortHeader from '@shared/ui/UiSortHeader.vue'
 import UiTable from '@shared/ui/UiTable.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
 import { usePageTitle } from '@shared/lib/usePageTitle'
+import { useAdminNewOrdersBadge } from '@features/admin-order/model/useAdminNewOrdersBadge'
 
 definePageMeta({
   layout: 'admin',
@@ -15,6 +16,12 @@ definePageMeta({
 })
 
 usePageTitle('Заказы')
+
+const { markOrdersAsSeen } = useAdminNewOrdersBadge()
+
+onMounted(() => {
+  markOrdersAsSeen()
+})
 
 const PAGE_SIZE = 10
 const {
