@@ -38,13 +38,17 @@
 
 .ui-table-wrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ui-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
+  table-layout: auto;
 
   :deep(th) {
     height: 2.5rem;

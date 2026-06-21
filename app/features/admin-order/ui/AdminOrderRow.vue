@@ -109,12 +109,12 @@ async function onStatusUpdate(newStatus: string) {
   }
 
   &__address {
-    max-width: 220px;
+    min-width: 14rem;
     white-space: normal;
   }
 
   &__items {
-    min-width: 180px;
+    min-width: 12rem;
 
     ul {
       list-style: none;
