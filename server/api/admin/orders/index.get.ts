@@ -15,7 +15,8 @@ export default defineEventHandler(async (event) => {
 
     const { rows: orders } = await db.query(
       `SELECT o.id, o.user_id, o.status, o.total, o.shipping_address, o.created_at,
-              u.email AS user_email
+              u.email AS user_email,
+              u.name AS user_name
        FROM orders o
        JOIN users u ON u.id = o.user_id
        ORDER BY o.created_at DESC
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
         id: order.id,
         user_id: order.user_id,
         user_email: order.user_email,
+        user_name: order.user_name,
         status: order.status,
         total: Number(order.total),
         shipping_address: order.shipping_address,

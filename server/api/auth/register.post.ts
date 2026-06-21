@@ -4,6 +4,7 @@ import { hashPassword } from '../../utils/hash'
 import { createSession, getUserById } from '../../utils/auth'
 
 const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 })
@@ -17,16 +18,16 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: formatZodError(parsed.error) })
     }
 
-    const { email, password } = parsed.data
+    const { name, email, password } = parsed.data
     const passwordHash = await hashPassword(password)
     const db = useDb()
 
     try {
       const { rows } = await db.query<{ id: number }>(
-        `INSERT INTO users (email, password_hash, role)
-         VALUES ($1, $2, 'user')
+        `INSERT INTO users (email, password_hash, role, name)
+         VALUES ($1, $2, 'user', $3)
          RETURNING id`,
-        [email.toLowerCase(), passwordHash],
+        [email.toLowerCase(), passwordHash, name],
       )
 
       const dbUser = rows[0]

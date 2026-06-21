@@ -3,6 +3,7 @@ export type UserRole = 'user' | 'admin'
 export interface User {
   id: number
   email: string
+  name: string
   role: UserRole
   created_at: string
 }
@@ -36,6 +37,7 @@ export interface Order {
   created_at: string
   items?: OrderItem[]
   user_email?: string
+  user_name?: string
 }
 
 export interface CartItem {
@@ -51,6 +53,42 @@ export interface PaginationMeta {
   offset: number
   limit: number
   total: number
+}
+
+export interface AdminAnalyticsSummary {
+  usersCount: number
+  productsCount: number
+  ordersCount: number
+  totalRevenue: number
+  favoritesCount: number
+  averageOrderValue: number
+}
+
+export interface AdminPopularProduct {
+  id: number
+  name: string
+  image_url: string
+  ordersQuantity: number
+  favoritesCount: number
+  revenue: number
+}
+
+export interface AdminOrdersByDay {
+  date: string
+  ordersCount: number
+  revenue: number
+}
+
+export interface AdminOrdersByStatus {
+  status: string
+  count: number
+}
+
+export interface AdminAnalytics {
+  summary: AdminAnalyticsSummary
+  popularProducts: AdminPopularProduct[]
+  ordersByDay: AdminOrdersByDay[]
+  ordersByStatus: AdminOrdersByStatus[]
 }
 
 export interface PaginatedResponse<T> {

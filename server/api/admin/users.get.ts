@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     const total = Number(countRows[0]?.total ?? 0)
 
     const { rows } = await db.query(
-      `SELECT id, email, role, created_at
+      `SELECT id, email, name, role, created_at
        FROM users
        ORDER BY created_at DESC
        LIMIT $1 OFFSET $2`,
@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
       users: rows.map((user) => ({
         id: user.id,
         email: user.email,
+        name: user.name,
         role: user.role,
         created_at: user.created_at.toISOString(),
       })),

@@ -3,6 +3,7 @@ import type { Order } from '@shared/types'
 import { updateOrderStatus } from '@shared/api'
 import { formatPrice } from '@shared/lib/formatPrice'
 import { formatOrderDate, formatOrderStatus, ORDER_STATUSES } from '@shared/lib/formatOrder'
+import { formatUserDisplay } from '@shared/lib/formatUser'
 import UiSelect from '@shared/ui/UiSelect.vue'
 
 const props = defineProps<{
@@ -47,7 +48,12 @@ async function onStatusUpdate(newStatus: string) {
 <template>
   <tr class="admin-order-row">
     <td>#{{ order.id }}</td>
-    <td>{{ order.user_email }}</td>
+    <td>
+      <span class="admin-order-row__user">{{ formatUserDisplay({ name: order.user_name, email: order.user_email || '' }) }}</span>
+      <span v-if="order.user_name" class="admin-order-row__email text-muted text-sm">
+        {{ order.user_email }}
+      </span>
+    </td>
     <td class="admin-order-row__date">
       {{ formatOrderDate(order.created_at) }}
     </td>
@@ -86,6 +92,16 @@ async function onStatusUpdate(newStatus: string) {
   &__address,
   &__items {
     font-size: 0.875rem;
+  }
+
+  &__user {
+    display: block;
+    font-weight: 500;
+  }
+
+  &__email {
+    display: block;
+    margin-top: 0.125rem;
   }
 
   &__select {

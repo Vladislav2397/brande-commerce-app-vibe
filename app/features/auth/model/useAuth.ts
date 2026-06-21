@@ -45,8 +45,8 @@ export function useAuth() {
     return loggedInUser
   }
 
-  async function register(email: string, password: string) {
-    const { user: registeredUser } = await apiRegister(email, password)
+  async function register(name: string, email: string, password: string) {
+    const { user: registeredUser } = await apiRegister(name, email, password)
     user.value = registeredUser
     initialized.value = true
     const { fetchFavorites } = useFavorites()

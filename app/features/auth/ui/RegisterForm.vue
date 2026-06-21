@@ -10,6 +10,7 @@ const emit = defineEmits<{
 }>()
 
 const { register } = useAuth()
+const name = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -29,10 +30,15 @@ async function onSubmit() {
     return
   }
 
+  if (name.value.trim().length < 2) {
+    error.value = 'Имя должно содержать минимум 2 символа'
+    return
+  }
+
   loading.value = true
 
   try {
-    await register(email.value, password.value)
+    await register(name.value.trim(), email.value, password.value)
     emit('success')
   } catch (e: unknown) {
     const err = e as { data?: { message?: string } }
@@ -54,6 +60,18 @@ async function onSubmit() {
     </div>
 
     <form @submit.prevent="onSubmit">
+      <div class="form-group">
+        <UiLabel html-for="reg-name">Имя</UiLabel>
+        <UiInput
+          id="reg-name"
+          v-model="name"
+          type="text"
+          placeholder="Иван"
+          autocomplete="name"
+          required
+        />
+      </div>
+
       <div class="form-group">
         <UiLabel html-for="reg-email">Email</UiLabel>
         <UiInput

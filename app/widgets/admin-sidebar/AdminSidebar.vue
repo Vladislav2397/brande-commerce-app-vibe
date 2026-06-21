@@ -7,10 +7,19 @@ const router = useRouter()
 const { logout } = useAuth()
 
 const links = [
+  { to: '/admin', label: 'Дашборд', exact: true },
   { to: '/admin/products', label: 'Товары' },
   { to: '/admin/orders', label: 'Заказы' },
   { to: '/admin/users', label: 'Пользователи' },
 ]
+
+function isLinkActive(link: { to: string; exact?: boolean }) {
+  if (link.exact) {
+    return route.path === link.to
+  }
+
+  return route.path.startsWith(link.to)
+}
 
 async function handleLogout() {
   await logout()
@@ -32,7 +41,7 @@ async function handleLogout() {
         :key="link.to"
         :to="link.to"
         class="admin-sidebar__link"
-        :class="{ 'admin-sidebar__link--active': route.path.startsWith(link.to) }"
+        :class="{ 'admin-sidebar__link--active': isLinkActive(link) }"
       >
         {{ link.label }}
       </NuxtLink>

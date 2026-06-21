@@ -2,6 +2,7 @@
 import { useAuth } from '@features/auth/model/useAuth'
 import { useCart } from '@features/cart/model/useCart'
 import { useFavorites } from '@features/favorites/model/useFavorites'
+import { formatUserDisplay } from '@shared/lib/formatUser'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiBadge from '@shared/ui/UiBadge.vue'
 
@@ -48,7 +49,7 @@ async function handleLogout() {
           <NuxtLink v-if="isAdmin" to="/admin" class="header__link">
             Админка
           </NuxtLink>
-          <span class="header__user text-muted text-sm">{{ user?.email }}</span>
+          <span class="header__user text-muted text-sm">{{ user ? formatUserDisplay(user) : '' }}</span>
           <UiButton variant="ghost" size="sm" @click="handleLogout">
             Выйти
           </UiButton>

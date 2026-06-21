@@ -8,8 +8,8 @@ export async function login(email: string, password: string): Promise<{ user: Us
   return $fetch('/api/auth/login', { method: 'POST', body: { email, password } })
 }
 
-export async function register(email: string, password: string): Promise<{ user: User }> {
-  return $fetch('/api/auth/register', { method: 'POST', body: { email, password } })
+export async function register(name: string, email: string, password: string): Promise<{ user: User }> {
+  return $fetch('/api/auth/register', { method: 'POST', body: { name, email, password } })
 }
 
 export async function logout(): Promise<void> {

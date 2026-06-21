@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
     const order = rows[0]
 
     const { rows: userRows } = await db.query(
-      'SELECT email FROM users WHERE id = $1',
+      'SELECT email, name FROM users WHERE id = $1',
       [order.user_id],
     )
 
@@ -57,6 +57,7 @@ export default defineEventHandler(async (event) => {
         id: order.id,
         user_id: order.user_id,
         user_email: userRows[0]?.email,
+        user_name: userRows[0]?.name,
         status: order.status,
         total: Number(order.total),
         shipping_address: order.shipping_address,

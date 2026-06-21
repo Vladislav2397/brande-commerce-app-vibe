@@ -8,6 +8,7 @@ const SESSION_TTL_DAYS = 7
 interface DbUser {
   id: number
   email: string
+  name: string
   role: UserRole
   created_at: Date
 }
@@ -16,6 +17,7 @@ function mapUser(row: DbUser): User {
   return {
     id: row.id,
     email: row.email,
+    name: row.name,
     role: row.role,
     created_at: row.created_at.toISOString(),
   }
@@ -28,7 +30,7 @@ export async function getCurrentUser(event: H3Event): Promise<User | null> {
 
   const db = useDb()
   const { rows } = await db.query<DbUser>(
-    `SELECT u.id, u.email, u.role, u.created_at
+    `SELECT u.id, u.email, u.name, u.role, u.created_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.id = $1 AND s.expires_at > NOW()`,
@@ -44,7 +46,7 @@ export async function getCurrentUser(event: H3Event): Promise<User | null> {
 export async function getUserById(userId: number): Promise<User | null> {
   const db = useDb()
   const { rows } = await db.query<DbUser>(
-    'SELECT id, email, role, created_at FROM users WHERE id = $1',
+    'SELECT id, email, name, role, created_at FROM users WHERE id = $1',
     [userId],
   )
 

@@ -34,7 +34,7 @@ const { data, pending, error } = await useFetch('/api/admin/users', {
     <UiTable v-else-if="data?.users?.length">
       <template #head>
         <tr>
-          <th>Email</th>
+          <th>Имя</th>
           <th>Роль</th>
           <th>Дата регистрации</th>
         </tr>

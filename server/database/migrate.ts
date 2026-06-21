@@ -69,11 +69,15 @@ async function runMigrations() {
 
     if (existingAdmin.length === 0) {
       await pool.query(
-        `INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin')`,
+        `INSERT INTO users (email, password_hash, role, name) VALUES ($1, $2, 'admin', 'Администратор')`,
         [adminEmail, passwordHash],
       )
       console.log(`Seeded admin user: ${adminEmail}`)
     } else {
+      await pool.query(
+        `UPDATE users SET name = 'Администратор' WHERE email = $1 AND (name IS NULL OR name = '')`,
+        [adminEmail],
+      )
       console.log('Admin user already exists')
     }
 
