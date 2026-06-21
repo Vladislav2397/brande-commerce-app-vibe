@@ -60,13 +60,18 @@ async function handleLogout() {
 
 <style scoped lang="scss">
 .admin-sidebar {
+  position: sticky;
+  top: 0;
   width: 240px;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  flex-shrink: 0;
   border-right: 1px solid var(--border);
   background-color: var(--muted);
   display: flex;
   flex-direction: column;
   padding: 1.5rem 0;
+  overflow-y: auto;
 
   &__header {
     padding: 0 1.5rem 1.5rem;

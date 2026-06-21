@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import ProductForm from '@features/admin-product/ui/ProductForm.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
+
+usePageTitle('Новый товар')
 
 const router = useRouter()
 

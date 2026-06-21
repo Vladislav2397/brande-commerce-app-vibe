@@ -2,10 +2,13 @@
 import CheckoutForm from '@features/checkout/ui/CheckoutForm.vue'
 import { useCart } from '@features/cart/model/useCart'
 import UiButton from '@shared/ui/UiButton.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   middleware: 'auth',
 })
+
+usePageTitle('Оформление заказа')
 
 const { cart } = useCart()
 const router = useRouter()

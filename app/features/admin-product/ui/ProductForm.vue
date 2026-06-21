@@ -25,6 +25,11 @@ const imageUrl = ref(props.product?.image_url || '')
 const stock = ref(props.product?.stock?.toString() || '0')
 const error = ref('')
 const loading = ref(false)
+const previewError = ref(false)
+
+watch(imageUrl, () => {
+  previewError.value = false
+})
 
 async function onSubmit() {
   error.value = ''
@@ -64,7 +69,7 @@ async function onSubmit() {
       {{ error }}
     </div>
 
-    <form @submit.prevent="onSubmit">
+    <form class="product-form" @submit.prevent="onSubmit">
       <div class="form-group">
         <UiLabel html-for="product-name">Название</UiLabel>
         <UiInput id="product-name" v-model="name" required />
@@ -83,6 +88,19 @@ async function onSubmit() {
       <div class="form-group">
         <UiLabel html-for="product-image">URL изображения</UiLabel>
         <UiInput id="product-image" v-model="imageUrl" type="url" placeholder="https://..." />
+        <div v-if="imageUrl.trim()" class="product-form__preview">
+          <img
+            v-show="!previewError"
+            :src="imageUrl.trim()"
+            alt="Превью изображения"
+            class="product-form__preview-image"
+            @error="previewError = true"
+            @load="previewError = false"
+          >
+          <p v-if="previewError" class="product-form__preview-error text-destructive text-sm">
+            Не удалось загрузить изображение по указанному URL
+          </p>
+        </div>
       </div>
 
       <div class="form-group">
@@ -101,3 +119,30 @@ async function onSubmit() {
     </form>
   </UiCard>
 </template>
+
+<style scoped lang="scss">
+.product-form {
+  &__preview {
+    margin-top: 0.75rem;
+  }
+
+  &__preview-image {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--muted);
+  }
+
+  &__preview-error {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+    background-color: var(--muted);
+  }
+}
+</style>

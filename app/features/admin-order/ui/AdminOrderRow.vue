@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Order } from '@shared/types'
-import { updateOrderStatus } from '@shared/api'
+import { updateAdminOrder } from '@shared/api'
 import { formatPrice } from '@shared/lib/formatPrice'
 import { formatOrderDate, formatOrderStatus, ORDER_STATUSES } from '@shared/lib/formatOrder'
 import { formatUserDisplay } from '@shared/lib/formatUser'
+import UiButton from '@shared/ui/UiButton.vue'
 import UiSelect from '@shared/ui/UiSelect.vue'
+import UiTextarea from '@shared/ui/UiTextarea.vue'
 
 const props = defineProps<{
   order: Order
@@ -15,8 +17,13 @@ const emit = defineEmits<{
 }>()
 
 const status = ref(props.order.status)
-const saving = ref(false)
-const error = ref('')
+const statusSaving = ref(false)
+const statusError = ref('')
+
+const isEditingAddress = ref(false)
+const shippingAddress = ref(props.order.shipping_address)
+const addressSaving = ref(false)
+const addressError = ref('')
 
 watch(
   () => props.order.status,
@@ -25,22 +32,69 @@ watch(
   },
 )
 
+watch(
+  () => props.order.shipping_address,
+  (value) => {
+    shippingAddress.value = value
+  },
+)
+
 async function onStatusUpdate(newStatus: string) {
   status.value = newStatus
   if (newStatus === props.order.status) return
 
-  error.value = ''
-  saving.value = true
+  statusError.value = ''
+  statusSaving.value = true
 
   try {
-    const { order } = await updateOrderStatus(props.order.id, newStatus)
+    const { order } = await updateAdminOrder(props.order.id, { status: newStatus })
     emit('updated', order)
   } catch (e: unknown) {
     const err = e as { data?: { message?: string } }
-    error.value = err.data?.message || 'Не удалось обновить статус'
+    statusError.value = err.data?.message || 'Не удалось обновить статус'
     status.value = props.order.status
   } finally {
-    saving.value = false
+    statusSaving.value = false
+  }
+}
+
+function startAddressEdit() {
+  shippingAddress.value = props.order.shipping_address
+  addressError.value = ''
+  isEditingAddress.value = true
+}
+
+function cancelAddressEdit() {
+  shippingAddress.value = props.order.shipping_address
+  addressError.value = ''
+  isEditingAddress.value = false
+}
+
+async function saveAddress() {
+  const nextAddress = shippingAddress.value.trim()
+
+  if (nextAddress.length < 5) {
+    addressError.value = 'Адрес должен содержать минимум 5 символов'
+    return
+  }
+
+  if (nextAddress === props.order.shipping_address) {
+    isEditingAddress.value = false
+    return
+  }
+
+  addressError.value = ''
+  addressSaving.value = true
+
+  try {
+    const { order } = await updateAdminOrder(props.order.id, { shippingAddress: nextAddress })
+    emit('updated', order)
+    isEditingAddress.value = false
+  } catch (e: unknown) {
+    const err = e as { data?: { message?: string } }
+    addressError.value = err.data?.message || 'Не удалось обновить адрес'
+  } finally {
+    addressSaving.value = false
   }
 }
 </script>
@@ -62,19 +116,50 @@ async function onStatusUpdate(newStatus: string) {
       <UiSelect
         :model-value="status"
         class="admin-order-row__select"
-        :disabled="saving"
+        :disabled="statusSaving"
         @update:model-value="onStatusUpdate"
       >
         <option v-for="item in ORDER_STATUSES" :key="item" :value="item">
           {{ formatOrderStatus(item) }}
         </option>
       </UiSelect>
-      <p v-if="error" class="admin-order-row__error text-destructive text-sm">
-        {{ error }}
+      <p v-if="statusError" class="admin-order-row__error text-destructive text-sm">
+        {{ statusError }}
       </p>
     </td>
     <td class="admin-order-row__address">
-      {{ order.shipping_address }}
+      <div v-if="isEditingAddress" class="admin-order-row__address-edit">
+        <UiTextarea
+          v-model="shippingAddress"
+          class="admin-order-row__address-input"
+          :rows="3"
+          :disabled="addressSaving"
+        />
+        <div class="admin-order-row__address-actions">
+          <UiButton size="sm" :loading="addressSaving" @click="saveAddress">
+            Сохранить
+          </UiButton>
+          <UiButton size="sm" variant="outline" :disabled="addressSaving" @click="cancelAddressEdit">
+            Отмена
+          </UiButton>
+        </div>
+        <p v-if="addressError" class="admin-order-row__error text-destructive text-sm">
+          {{ addressError }}
+        </p>
+      </div>
+      <div v-else class="admin-order-row__address-view">
+        <p class="admin-order-row__address-text">
+          {{ order.shipping_address }}
+        </p>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          class="admin-order-row__address-btn"
+          @click="startAddressEdit"
+        >
+          Изменить
+        </UiButton>
+      </div>
     </td>
     <td class="admin-order-row__items">
       <ul v-if="order.items?.length">
@@ -111,6 +196,34 @@ async function onStatusUpdate(newStatus: string) {
   &__address {
     min-width: 14rem;
     white-space: normal;
+  }
+
+  &__address-text {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  &__address-btn {
+    margin-top: 0.375rem;
+    padding-left: 0;
+    padding-right: 0;
+    height: auto;
+  }
+
+  &__address-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__address-input {
+    min-width: 14rem;
+  }
+
+  &__address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   &__items {

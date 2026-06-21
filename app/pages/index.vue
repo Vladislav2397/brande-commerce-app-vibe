@@ -2,6 +2,7 @@
 import ProductCard from '@entities/product/ui/ProductCard.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
 import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 const PAGE_SIZE = 20
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
@@ -9,6 +10,8 @@ const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
 const { data, pending, error } = await useFetch('/api/products', {
   query,
 })
+
+usePageTitle('Каталог')
 </script>
 
 <template>

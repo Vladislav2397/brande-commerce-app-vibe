@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ProductForm from '@features/admin-product/ui/ProductForm.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'admin',
@@ -11,6 +12,9 @@ const router = useRouter()
 const productId = computed(() => Number(route.params.id))
 
 const { data, pending, error } = await useFetch(`/api/products/${productId.value}`)
+usePageTitle(computed(() =>
+  data.value?.product ? `Редактирование: ${data.value.product.name}` : 'Редактирование товара',
+))
 
 function onSuccess() {
   router.push('/admin/products')

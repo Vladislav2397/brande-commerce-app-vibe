@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import RegisterForm from '@features/auth/ui/RegisterForm.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'auth',
 })
+
+usePageTitle('Регистрация')
 
 const router = useRouter()
 

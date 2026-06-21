@@ -4,11 +4,13 @@ import { useCart } from '@features/cart/model/useCart'
 import FavoriteButton from '@features/favorites/ui/FavoriteButton.vue'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiCard from '@shared/ui/UiCard.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 const route = useRoute()
 const productId = computed(() => Number(route.params.id))
 
 const { data, pending, error } = await useFetch(`/api/products/${productId.value}`)
+usePageTitle(computed(() => data.value?.product?.name ?? 'Товар'))
 const { addItem, getItemQuantity } = useCart()
 const cartMessage = ref('')
 

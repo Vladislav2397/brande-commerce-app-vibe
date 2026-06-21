@@ -3,11 +3,14 @@ import UserRow from '@entities/user/ui/UserRow.vue'
 import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiTable from '@shared/ui/UiTable.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
+
+usePageTitle('Пользователи')
 
 const PAGE_SIZE = 10
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)

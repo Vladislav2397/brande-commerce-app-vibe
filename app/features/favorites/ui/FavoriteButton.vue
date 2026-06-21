@@ -6,8 +6,10 @@ import UiButton from '@shared/ui/UiButton.vue'
 const props = withDefaults(defineProps<{
   productId: number
   size?: 'sm' | 'default'
+  iconOnly?: boolean
 }>(), {
   size: 'default',
+  iconOnly: false,
 })
 
 const { isAuthenticated } = useAuth()
@@ -40,16 +42,23 @@ async function handleClick(event: Event) {
 </script>
 
 <template>
-  <div class="favorite-button">
+  <div class="favorite-button" :class="{ 'favorite-button--icon-only': iconOnly }">
     <UiButton
       :variant="active ? 'default' : 'outline'"
       :size="size"
       :loading="loading"
       :aria-pressed="active"
+      :aria-label="active ? 'Убрать из избранного' : 'Добавить в избранное'"
       class="favorite-button__btn"
+      :class="{ 'favorite-button__btn--icon-only': iconOnly }"
       @click="handleClick"
     >
-      {{ active ? '♥ В избранном' : '♡ В избранное' }}
+      <template v-if="iconOnly">
+        {{ active ? '♥' : '♡' }}
+      </template>
+      <template v-else>
+        {{ active ? '♥ В избранном' : '♡ В избранное' }}
+      </template>
     </UiButton>
     <p v-if="message" class="favorite-button__message text-destructive text-sm">
       {{ message }}
@@ -61,10 +70,32 @@ async function handleClick(event: Event) {
 .favorite-button {
   &__btn {
     white-space: nowrap;
+
+    &--icon-only {
+      width: 2.25rem;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+    }
+  }
+
+  &--icon-only {
+    position: relative;
+    flex-shrink: 0;
   }
 
   &__message {
     margin-top: 0.25rem;
+  }
+
+  &--icon-only &__message {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    margin-top: 0;
+    min-width: 10rem;
+    text-align: right;
+    white-space: normal;
   }
 }
 </style>

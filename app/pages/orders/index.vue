@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import OrderCard from '@entities/order/ui/OrderCard.vue'
 import UiButton from '@shared/ui/UiButton.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   middleware: 'auth',
 })
+
+usePageTitle('Мои заказы')
 
 const { data, pending, error, refresh } = await useFetch('/api/orders')
 </script>

@@ -4,6 +4,9 @@ import { useCart } from '@features/cart/model/useCart'
 import { formatPrice } from '@shared/lib/formatPrice'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiCard from '@shared/ui/UiCard.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
+
+usePageTitle('Корзина')
 
 const { cart, total, itemCount, updateQuantity, removeItem, syncStock } = useCart()
 const { isAuthenticated } = useAuth()

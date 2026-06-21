@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import ProductCard from '@entities/product/ui/ProductCard.vue'
 import UiButton from '@shared/ui/UiButton.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   middleware: 'auth',
 })
+
+usePageTitle('Избранное')
 
 const { data, pending, error, refresh } = await useFetch('/api/favorites')
 </script>

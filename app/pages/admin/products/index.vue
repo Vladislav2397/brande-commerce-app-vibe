@@ -5,11 +5,14 @@ import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiTable from '@shared/ui/UiTable.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
+
+usePageTitle('Товары')
 
 const PAGE_SIZE = 10
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)

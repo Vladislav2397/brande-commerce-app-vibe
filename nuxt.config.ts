@@ -23,9 +23,29 @@ export default defineNuxtConfig({
     },
   },
 
+  app: {
+    head: {
+      title: 'Brande Shop',
+    },
+  },
+
   nitro: {
     externals: {
       external: ['pg', 'pg-native'],
+    },
+  },
+
+  routeRules: {
+    '/admin/**': {
+      ssr: false,
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      },
+    },
+    '/api/**': {
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      },
     },
   },
 })

@@ -67,8 +67,15 @@ export async function fetchAdminOrders(): Promise<{ orders: Order[] }> {
   return $fetch('/api/admin/orders')
 }
 
+export async function updateAdminOrder(
+  id: number,
+  data: { status?: string; shippingAddress?: string },
+): Promise<{ order: Order }> {
+  return $fetch(`/api/admin/orders/${id}`, { method: 'PUT', body: data })
+}
+
 export async function updateOrderStatus(id: number, status: string): Promise<{ order: Order }> {
-  return $fetch(`/api/admin/orders/${id}`, { method: 'PUT', body: { status } })
+  return updateAdminOrder(id, { status })
 }
 
 export async function fetchUsers(): Promise<{ users: User[] }> {

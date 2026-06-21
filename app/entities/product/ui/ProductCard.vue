@@ -74,7 +74,7 @@ function handleAddToCart() {
                 : 'В корзину'
           }}
         </UiButton>
-        <FavoriteButton :product-id="product.id" size="sm" />
+        <FavoriteButton :product-id="product.id" size="sm" icon-only />
       </div>
     </template>
   </UiCard>
@@ -142,13 +142,15 @@ function handleAddToCart() {
 
   &__actions {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: 0.5rem;
     width: 100%;
   }
 
   &__btn {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
 }
 </style>

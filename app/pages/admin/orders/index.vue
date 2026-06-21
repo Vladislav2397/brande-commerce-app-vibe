@@ -7,11 +7,14 @@ import UiButton from '@shared/ui/UiButton.vue'
 import UiSortHeader from '@shared/ui/UiSortHeader.vue'
 import UiTable from '@shared/ui/UiTable.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
 })
+
+usePageTitle('Заказы')
 
 const PAGE_SIZE = 10
 const {
@@ -131,7 +134,7 @@ function handleUpdated(updatedOrder: Order) {
 .orders-table {
   :deep(th),
   :deep(td) {
-    vertical-align: top;
+    vertical-align: middle;
     white-space: nowrap;
   }
 

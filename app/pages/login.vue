@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import LoginForm from '@features/auth/ui/LoginForm.vue'
 import { getSafeRedirectPath } from '@shared/lib/getSafeRedirectPath'
+import { usePageTitle } from '@shared/lib/usePageTitle'
 
 definePageMeta({
   layout: 'auth',
 })
+
+usePageTitle('Вход')
 
 const router = useRouter()
 const route = useRoute()
