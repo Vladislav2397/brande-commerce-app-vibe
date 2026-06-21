@@ -12,6 +12,7 @@ const { count: newOrdersCount } = useAdminNewOrdersBadge()
 const links = [
   { to: '/admin', label: 'Дашборд', exact: true },
   { to: '/admin/products', label: 'Товары' },
+  { to: '/admin/categories', label: 'Категории' },
   { to: '/admin/orders', label: 'Заказы' },
   { to: '/admin/users', label: 'Пользователи' },
 ]

@@ -1,4 +1,4 @@
-import type { User, Product, Order, CartItem, PaginationMeta, Category, ProductFormData } from '@shared/types'
+import type { User, Product, Order, CartItem, PaginationMeta, Category, ProductFormData, CategoryFormData } from '@shared/types'
 
 export async function fetchMe(): Promise<{ user: User | null }> {
   return $fetch('/api/auth/me')
@@ -22,6 +22,26 @@ export async function updateProfile(name: string): Promise<{ user: User }> {
 
 export async function fetchCategories(): Promise<{ categories: Category[] }> {
   return $fetch('/api/categories')
+}
+
+export async function fetchAdminCategories(): Promise<{ categories: Category[] }> {
+  return $fetch('/api/admin/categories')
+}
+
+export async function fetchAdminCategory(id: number): Promise<{ category: Category }> {
+  return $fetch(`/api/admin/categories/${id}`)
+}
+
+export async function createCategory(data: CategoryFormData): Promise<{ category: Category }> {
+  return $fetch('/api/admin/categories', { method: 'POST', body: data })
+}
+
+export async function updateCategory(id: number, data: CategoryFormData): Promise<{ category: Category }> {
+  return $fetch(`/api/admin/categories/${id}`, { method: 'PUT', body: data })
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+  await $fetch(`/api/admin/categories/${id}`, { method: 'DELETE' })
 }
 
 export async function fetchProducts(params?: {

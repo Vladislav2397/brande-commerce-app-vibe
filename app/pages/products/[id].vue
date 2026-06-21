@@ -89,9 +89,18 @@ function handleAddToCart() {
       </div>
 
       <UiCard class="product-detail__info">
-        <p v-if="product.category" class="product-detail__category text-muted text-sm">
-          {{ product.category.name }}
-        </p>
+        <nav v-if="product.category" class="product-detail__breadcrumb" aria-label="Категория">
+          <NuxtLink to="/" class="product-detail__breadcrumb-link">
+            Каталог
+          </NuxtLink>
+          <span class="product-detail__breadcrumb-sep">/</span>
+          <NuxtLink
+            :to="{ path: '/', query: { category: product.category.slug } }"
+            class="product-detail__breadcrumb-link product-detail__breadcrumb-link--category"
+          >
+            {{ product.category.name }}
+          </NuxtLink>
+        </nav>
         <h1>{{ product.name }}</h1>
         <p class="product-detail__price">
           {{ formatPrice(displayPrice) }}
@@ -175,8 +184,32 @@ function handleAddToCart() {
     color: var(--muted-foreground);
   }
 
-  &__category {
-    margin-bottom: 0.5rem;
+  &__breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  &__breadcrumb-link {
+    color: var(--muted-foreground);
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--foreground);
+      text-decoration: underline;
+    }
+
+    &--category {
+      color: var(--foreground);
+      font-weight: 500;
+    }
+  }
+
+  &__breadcrumb-sep {
+    color: var(--muted-foreground);
   }
 
   &__price {

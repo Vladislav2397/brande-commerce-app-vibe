@@ -6,9 +6,19 @@ import { useOffsetPagination } from '@shared/lib/useOffsetPagination'
 import { usePageTitle } from '@shared/lib/usePageTitle'
 
 const PAGE_SIZE = 20
+const route = useRoute()
 const { query, goPrev, goNext } = useOffsetPagination(PAGE_SIZE)
 
-const categoryFilter = ref('')
+const categoryFilter = ref(
+  typeof route.query.category === 'string' ? route.query.category : '',
+)
+
+watch(
+  () => route.query.category,
+  (value) => {
+    categoryFilter.value = typeof value === 'string' ? value : ''
+  },
+)
 
 const apiQuery = computed(() => ({
   ...query.value,

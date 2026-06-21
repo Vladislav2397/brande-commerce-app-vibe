@@ -4,6 +4,7 @@ import { updateAdminOrder } from '@shared/api'
 import { formatPrice } from '@shared/lib/formatPrice'
 import { formatOrderDate, formatOrderStatus, ORDER_STATUSES } from '@shared/lib/formatOrder'
 import { formatUserDisplay } from '@shared/lib/formatUser'
+import { useAdminNewOrdersBadge } from '@features/admin-order/model/useAdminNewOrdersBadge'
 import UiButton from '@shared/ui/UiButton.vue'
 import UiSelect from '@shared/ui/UiSelect.vue'
 import UiTextarea from '@shared/ui/UiTextarea.vue'
@@ -11,6 +12,9 @@ import UiTextarea from '@shared/ui/UiTextarea.vue'
 const props = defineProps<{
   order: Order
 }>()
+
+const { isOrderUnread, markOrderAsRead } = useAdminNewOrdersBadge()
+const unread = computed(() => isOrderUnread(props.order))
 
 const emit = defineEmits<{
   updated: [order: Order]
@@ -48,6 +52,9 @@ async function onStatusUpdate(newStatus: string) {
 
   try {
     const { order } = await updateAdminOrder(props.order.id, { status: newStatus })
+    if (newStatus !== 'pending') {
+      markOrderAsRead(props.order.id)
+    }
     emit('updated', order)
   } catch (e: unknown) {
     const err = e as { data?: { message?: string } }
@@ -97,11 +104,27 @@ async function saveAddress() {
     addressSaving.value = false
   }
 }
+
+function handleMarkAsRead() {
+  markOrderAsRead(props.order.id)
+}
 </script>
 
 <template>
-  <tr class="admin-order-row">
-    <td>#{{ order.id }}</td>
+  <tr class="admin-order-row" :class="{ 'admin-order-row--unread': unread }">
+    <td class="admin-order-row__id">
+      #{{ order.id }}
+    </td>
+    <td class="admin-order-row__read">
+      <UiButton
+        v-if="unread"
+        variant="outline"
+        size="sm"
+        @click="handleMarkAsRead"
+      >
+        Прочитано
+      </UiButton>
+    </td>
     <td>
       <span class="admin-order-row__user">{{ formatUserDisplay({ name: order.user_name, email: order.user_email || '' }) }}</span>
       <span v-if="order.user_name" class="admin-order-row__email text-muted text-sm">
@@ -173,6 +196,18 @@ async function saveAddress() {
 
 <style scoped lang="scss">
 .admin-order-row {
+  &--unread {
+    background-color: color-mix(in srgb, var(--destructive) 6%, transparent);
+  }
+
+  &__id {
+    white-space: nowrap;
+  }
+
+  &__read {
+    min-width: 7rem;
+  }
+
   &__date,
   &__address,
   &__items {

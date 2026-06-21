@@ -8,7 +8,6 @@ import UiSortHeader from '@shared/ui/UiSortHeader.vue'
 import UiTable from '@shared/ui/UiTable.vue'
 import UiPagination from '@shared/ui/UiPagination.vue'
 import { usePageTitle } from '@shared/lib/usePageTitle'
-import { useAdminNewOrdersBadge } from '@features/admin-order/model/useAdminNewOrdersBadge'
 
 definePageMeta({
   layout: 'admin',
@@ -16,12 +15,6 @@ definePageMeta({
 })
 
 usePageTitle('Заказы')
-
-const { markOrdersAsSeen } = useAdminNewOrdersBadge()
-
-onMounted(() => {
-  markOrdersAsSeen()
-})
 
 const PAGE_SIZE = 10
 const {
@@ -89,6 +82,7 @@ function handleUpdated(updatedOrder: Order) {
       <template #head>
         <tr>
           <th>№</th>
+          <th aria-label="Новые заказы" />
           <th>Пользователь</th>
           <th>
             <UiSortHeader
@@ -147,39 +141,44 @@ function handleUpdated(updatedOrder: Order) {
 
   :deep(th:nth-child(1)),
   :deep(td:nth-child(1)) {
-    min-width: 4rem;
+    min-width: 5rem;
   }
 
   :deep(th:nth-child(2)),
   :deep(td:nth-child(2)) {
-    min-width: 11rem;
-    white-space: normal;
+    min-width: 7rem;
   }
 
   :deep(th:nth-child(3)),
   :deep(td:nth-child(3)) {
-    min-width: 10rem;
-  }
-
-  :deep(th:nth-child(4)),
-  :deep(td:nth-child(4)) {
-    min-width: 7rem;
-  }
-
-  :deep(th:nth-child(5)),
-  :deep(td:nth-child(5)) {
     min-width: 11rem;
     white-space: normal;
   }
 
+  :deep(th:nth-child(4)),
+  :deep(td:nth-child(4)) {
+    min-width: 10rem;
+  }
+
+  :deep(th:nth-child(5)),
+  :deep(td:nth-child(5)) {
+    min-width: 7rem;
+  }
+
   :deep(th:nth-child(6)),
   :deep(td:nth-child(6)) {
-    min-width: 14rem;
+    min-width: 11rem;
     white-space: normal;
   }
 
   :deep(th:nth-child(7)),
   :deep(td:nth-child(7)) {
+    min-width: 14rem;
+    white-space: normal;
+  }
+
+  :deep(th:nth-child(8)),
+  :deep(td:nth-child(8)) {
     min-width: 12rem;
     white-space: normal;
   }

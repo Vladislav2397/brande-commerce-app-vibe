@@ -13,6 +13,13 @@ export interface Category {
   name: string
   slug: string
   parent_id: number | null
+  products_count?: number
+}
+
+export interface CategoryFormData {
+  name: string
+  slug?: string
+  parent_id?: number | null
 }
 
 export interface ProductOptionValue {
