@@ -40,13 +40,10 @@ const { count: favoritesCount } = useFavorites()
           <NuxtLink to="/orders" class="header__link">
             Мои заказы
           </NuxtLink>
-          <NuxtLink to="/profile" class="header__link">
-            Профиль
-          </NuxtLink>
           <NuxtLink v-if="isAdmin" to="/admin" class="header__link">
             Админка
           </NuxtLink>
-          <NuxtLink to="/profile" class="header__user text-muted text-sm">
+          <NuxtLink to="/profile" class="header__link header__user">
             {{ user ? formatUserDisplay(user) : '' }}
           </NuxtLink>
         </template>
@@ -109,15 +106,10 @@ const { count: favoritesCount } = useFavorites()
   }
 
   &__user {
-    display: none;
-
-    @media (min-width: 768px) {
-      display: inline;
-
-      &:hover {
-        color: var(--foreground);
-      }
-    }
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 </style>
